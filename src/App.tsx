@@ -6,7 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import confetti from 'canvas-confetti';
+import { lazy, Suspense } from 'react';
 import {
   ALL_LESSONS,
   REALMS,
@@ -47,11 +47,15 @@ import {
 } from './storage/save';
 import { calculateNextReview, getDueLessons } from './engine/spacedRepetition';
 import { TopBar } from './components/TopBar';
-import { ReviewPanel } from './components/ReviewPanel';
+const ReviewPanel = lazy(() =>
+  import('./components/ReviewPanel').then((module) => ({ default: module.ReviewPanel })),
+);
 import { ProblemPane } from './components/ProblemPane';
 import { EditorPane } from './components/EditorPane';
 import { CurriculumPanel, type BrainMode } from './components/CurriculumPanel';
-import { SandboxPanel } from './components/SandboxPanel';
+const SandboxPanel = lazy(() =>
+  import('./components/SandboxPanel').then((module) => ({ default: module.SandboxPanel })),
+);
 import { VisualStage, type PlaybackState } from './components/VisualStage';
 import { SaveModal } from './components/SaveModal';
 import { RewardModal, type RewardData } from './components/RewardModal';
@@ -207,34 +211,36 @@ function blockedImport(source: string): { name: string; line: number } | null {
 }
 
 function celebrate(big = false) {
-  const colors = ['#38BDF8', '#FF7A1A', '#FBBF24', '#34D399', '#F4F1EC'];
-  confetti({
-    particleCount: big ? 140 : 74,
-    spread: big ? 115 : 70,
-    origin: { x: 0.5, y: 0.56 },
-    colors,
-    zIndex: 4500,
-    scalar: big ? 1.15 : 0.88,
-    ticks: 220,
+  void import('canvas-confetti').then(({ default: confetti }) => {
+    const colors = ['#38BDF8', '#FF7A1A', '#FBBF24', '#34D399', '#F4F1EC'];
+    confetti({
+      particleCount: big ? 140 : 74,
+      spread: big ? 115 : 70,
+      origin: { x: 0.5, y: 0.56 },
+      colors,
+      zIndex: 4500,
+      scalar: big ? 1.15 : 0.88,
+      ticks: 220,
+    });
+    window.setTimeout(() => {
+      confetti({
+        particleCount: big ? 70 : 36,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0, y: 0.7 },
+        colors,
+        zIndex: 4500,
+      });
+      confetti({
+        particleCount: big ? 70 : 36,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1, y: 0.7 },
+        colors,
+        zIndex: 4500,
+      });
+    }, 180);
   });
-  window.setTimeout(() => {
-    confetti({
-      particleCount: big ? 70 : 36,
-      angle: 60,
-      spread: 55,
-      origin: { x: 0, y: 0.7 },
-      colors,
-      zIndex: 4500,
-    });
-    confetti({
-      particleCount: big ? 70 : 36,
-      angle: 120,
-      spread: 55,
-      origin: { x: 1, y: 0.7 },
-      colors,
-      zIndex: 4500,
-    });
-  }, 180);
 }
 
 export default function App() {
@@ -1362,14 +1368,16 @@ export default function App() {
         className={`app-layout ${mode !== 'review' && stageOpen ? 'with-stage' : ''}`}
       >
         {mode === 'review' ? (
-          <ReviewPanel
-            allLessons={ALL_LESSONS}
-            save={save}
-            onSelectLesson={(id, scratch) => {
-              openLesson(id, { scratchMode: scratch });
-            }}
-            onBackToCampaign={() => switchMode('lesson')}
-          />
+          <Suspense fallback={<div className="pane-loading" role="status">Loading review deck</div>}>
+            <ReviewPanel
+              allLessons={ALL_LESSONS}
+              save={save}
+              onSelectLesson={(id, scratch) => {
+                openLesson(id, { scratchMode: scratch });
+              }}
+              onBackToCampaign={() => switchMode('lesson')}
+            />
+          </Suspense>
         ) : (
           <>
             {/* Left Pane: Mission Brief, Live Checkpoints, Hints */}
@@ -1462,18 +1470,20 @@ export default function App() {
                   }}
                 />
               ) : (
-                <SandboxPanel
-                  save={save}
-                  code={code}
-                  stdin={sandboxStdin}
-                  activeExample={activeExample}
-                  onLoadExample={loadSandboxExample}
-                  onStdinChange={setSandboxStdin}
-                  onClear={clearSandbox}
-                  onRun={() => void handleRun(false, false)}
-                  onOpenSave={() => setModal('save')}
-                  lines={code.split('\n').length}
-                />
+                <Suspense fallback={<div className="pane-loading" role="status">Loading toybox</div>}>
+                  <SandboxPanel
+                    save={save}
+                    code={code}
+                    stdin={sandboxStdin}
+                    activeExample={activeExample}
+                    onLoadExample={loadSandboxExample}
+                    onStdinChange={setSandboxStdin}
+                    onClear={clearSandbox}
+                    onRun={() => void handleRun(false, false)}
+                    onOpenSave={() => setModal('save')}
+                    lines={code.split('\n').length}
+                  />
+                </Suspense>
               )}
             </div>
             {sidebarOpen ? (

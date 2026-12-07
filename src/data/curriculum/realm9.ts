@@ -883,6 +883,119 @@ print(rank_players([{"name": "ada", "score": 90}, {"name": "linus", "score": 90}
 `,
     },
   },
+
+  {
+    id: 'r9-7',
+    realmId: 9,
+    order: 7,
+    title: 'Typed contracts',
+    chip: 'Type hints',
+    icon: 'sparkles',
+    scene: 'functions',
+    difficulty: 3,
+    minutes: 7,
+    statement:
+      'Annotations are labels on a function signature: they record what goes in and what comes out, without changing what Python accepts.',
+    example: {
+      call: 'total_cost([10, 20])',
+      result: '30.0',
+    },
+    task:
+      'Write total_cost(prices: list[float], discount: float | None = None) -> float. Sum the prices, apply discount as a fraction when it is given, and round the result to 2 decimals.',
+    prompt:
+      'Write total_cost(prices: list[float], discount: float | None = None) -> float. Sum the prices, apply discount as a fraction when it is given, and round the result to 2 decimals.',
+    toybox: [
+      'An annotation is a label, not a guard: Python records it and keeps running.',
+      'list[float] and float | None describe the shape of the data for people, editors and type checkers.',
+    ],
+    underHood: [
+      'Annotations are stored at runtime in total_cost.__annotations__; nothing is enforced when the function is called. A wrong type fails later, at the line that uses it.',
+      'float | None is the 3.10+ spelling of Optional[float]: a union object that reads as a float or nothing.',
+      'Type checkers such as mypy read those same annotations and report mismatches before the code runs, which is where most of their value comes from.',
+    ],
+    starter: `def total_cost(prices: list[float], discount: float | None = None) -> float:
+    """Return the summed prices with an optional fractional discount."""
+    pass
+
+
+print(total_cost([10, 20]))`,
+    solution: `def total_cost(prices: list[float], discount: float | None = None) -> float:
+    total = sum(prices)
+    if discount is None:
+        return float(total)
+    return round(total * (1 - discount), 2)
+
+
+print(total_cost([10, 20]))`,
+    expectedOutput: '30.0',
+    entrypoint: 'total_cost',
+    constructs: [
+      { id: 'has_annotation', label: 'Annotate the signature', construct: 'annotation' },
+    ],
+    tests: [
+      { id: 't1', description: 'No discount', args: [[10, 20]], expected: 30.0, hidden: false },
+      { id: 't2', description: 'Ten percent off', args: [[100], 0.1], expected: 90.0, hidden: false },
+      { id: 't3', description: 'Empty cart', args: [[]], expected: 0.0, hidden: true },
+      { id: 't4', description: 'Half price', args: [[5], 0.5], expected: 2.5, hidden: true },
+      { id: 't5', description: 'Full discount clears the total', args: [[2.5, 2.5], 1.0], expected: 0.0, hidden: true },
+    ],
+    goals: [
+      {
+        id: 'g1',
+        label: 'Name the function with an annotated signature',
+        hint: 'def total_cost(prices: list[float], ...) -> float:',
+        pattern: 'def\\s+total_cost\\s*\\(',
+      },
+      {
+        id: 'g2',
+        label: 'Mark the discount as optional',
+        hint: 'discount: float | None = None',
+        pattern: 'discount\\s*:\\s*float\\s*\\|\\s*None',
+      },
+      {
+        id: 'g3',
+        label: 'Declare the returned type',
+        hint: 'End the signature with -> float.',
+        pattern: '->\\s*float',
+      },
+    ],
+    requirements: [
+      {
+        label: 'The parameters carry annotations',
+        kind: 'pattern',
+        value: 'def\\s+total_cost\\s*\\([^)]*prices\\s*:\\s*list\\s*\\[\\s*float\\s*\\]',
+      },
+      { label: 'The return type is annotated', kind: 'pattern', value: '->\\s*float' },
+      { label: 'The undiscounted total prints', kind: 'output', value: '30.0' },
+    ],
+    hint: 'Annotate the parameters and the return, then guard the None case before multiplying by (1 - discount).',
+    xp: 170,
+    coins: 70,
+    starLines: 8,
+    pythonic: '->\\s*float',
+    exerciseType: 'code',
+    tieredHints: {
+      concept:
+        'A signature like def total_cost(prices: list[float], discount: float | None = None) -> float labels each value. Python stores those labels in __annotations__ and does not enforce them at call time.',
+      approach:
+        'Sum the prices first. When no discount is supplied, hand back the total as a float; otherwise scale the total by one minus the discount and round it to two decimals.',
+      skeleton: `def total_cost(prices: list[float], discount: float | None = None) -> float:
+    total = ...
+    if discount is None:
+        return ...
+    return round(..., 2)
+`,
+    },
+    predictQuestion: {
+      id: 'pq-r9-7',
+      focus: 'types',
+      question: 'What does this program print?',
+      codeSnippet: 'def double(value: int) -> int:\n    return value * 2\n\n\nprint(double("3"))',
+      answer: '33',
+      explanation:
+        'Annotations are labels, not checks. Python multiplies the string "3" by 2, which repeats it, so the call returns "33". A type checker would flag the argument before the program ran.',
+    },
+  },
 ];
 
 const realm9Boss = bossLesson(
@@ -1079,12 +1192,12 @@ print(len(a), len(b), type(a).__name__, type(b).__name__)`,
   },
   null,
   'strings',
-  7,
+  8,
 );
 
 const realm9Trial = ultimateTrial(
   9,
-  8,
+  9,
   {
     title: "The Librarian's Seal",
     badgeName: 'Standard Library Seal',

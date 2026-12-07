@@ -47,7 +47,7 @@ PyOdyssey uses a multi-stage evaluation pipeline to verify learner solutions:
 
 ## Curriculum Structure
 
-### 9 Realms · 83 playable lessons · 9 mini-projects · 9 Ultimate Trials
+### 9 Realms · 84 playable lessons · 9 mini-projects · 9 Ultimate Trials
 
 | Realm | Title | Concepts Covered |
 |---|---|---|
@@ -59,7 +59,7 @@ PyOdyssey uses a multi-stage evaluation pipeline to verify learner solutions:
 | 6 | Pythonic Sorcery | List/dict comprehensions, `zip()`/`enumerate()`, string cleaning, safe JSON config loading, `Counter` word frequency, exceptions, Pipeline Badge Formatter mini-project |
 | 7 | OOP Citadel | Classes, `self`, `__init__`, class vs instance state, inheritance, polymorphism, `@dataclass` and `@property`, Hero Entity System mini-project |
 | 8 | Practitioner Sanctum | Closures, decorators, generators with `yield`, context managers, testing assertion runner, binary search, two pointers, data cleaning, API route dispatching, Recursive Generator Pipeline mini-project |
-| 9 | The Toolsmith's Library | `import` and modules, `statistics`, JSON parsing and merging, `datetime` arithmetic, regular expressions, `itertools` / `functools`, sorting with keys, Telemetry Report mini-project |
+| 9 | The Toolsmith's Library | `import` and modules, `statistics`, JSON parsing and merging, `datetime` arithmetic, regular expressions, `itertools` / `functools`, sorting with keys, type annotations, Telemetry Report mini-project |
 
 ### Learning path
 

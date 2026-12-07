@@ -46,9 +46,17 @@ def __pyodyssey_check_ast(source, checks):
             self.has_with = False
             self.has_yield = False
             self.has_nonlocal = False
+            self.has_annotation = False
             self.has_decorator = False
             self.function_calls = {}
             self._current_func = None
+
+        def _note_annotations(self, node):
+            if getattr(node, "returns", None) is not None:
+                self.has_annotation = True
+            for arg in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs):
+                if arg.annotation is not None:
+                    self.has_annotation = True
 
         def visit_For(self, node):
             self.has_for = True
@@ -60,6 +68,7 @@ def __pyodyssey_check_ast(source, checks):
 
         def visit_FunctionDef(self, node):
             self.has_def = True
+            self._note_annotations(node)
             if node.decorator_list:
                 self.has_decorator = True
             prev = self._current_func
@@ -71,6 +80,7 @@ def __pyodyssey_check_ast(source, checks):
 
         def visit_AsyncFunctionDef(self, node):
             self.has_def = True
+            self._note_annotations(node)
             if node.decorator_list:
                 self.has_decorator = True
             prev = self._current_func
@@ -185,6 +195,8 @@ def __pyodyssey_check_ast(source, checks):
             present = visitor.has_yield
         elif ctype == "nonlocal":
             present = visitor.has_nonlocal
+        elif ctype in ("annotation", "annotations"):
+            present = visitor.has_annotation
         elif ctype in ("decorator", "@decorator", "@shout"):
             present = visitor.has_decorator
         else:
