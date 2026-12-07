@@ -24,6 +24,7 @@ The PyOdyssey left pane presents learning content in three distinct parts:
 
 - **No emojis**: Never use emojis in titles, chips, icons, prompts, hints, or code snippets. Use plain text or standard icon names (`code`, `file`, `list`, `box`).
 - **Sentence case everywhere**: All titles and topics must use standard sentence case (`Word count index`, `Token stream generator`), never all-caps (`WORD COUNT`).
+- **Concept card**: `toybox` must hold exactly two short, plain-language lines that a beginner can read before writing code. `underHood` holds two to three mechanics lines that explain why it works, shown only when the learner opens *Under the hood*.
 - **Starter code**: Function signature and docstring only. Never include starter code that gives away the solution implementation.
 - **Three-tiered hints** (`tieredHints`):
   - Hints stay hidden by default until the student clicks **Show hint**.
@@ -86,7 +87,7 @@ export const myNewLesson: Lesson = {
   // Backwards-compatible prompt text
   prompt: 'Write extract_tag(line) that returns the severity text between the brackets.',
 
-  // Toybox & Under the Hood pedagogical drawer content
+  // Concept card content: toybox renders above the task, underHood behind the disclosure
   toybox: [
     'Log tags are like luggage tags on text.',
     'Strip the brackets off to read the alert level inside.',

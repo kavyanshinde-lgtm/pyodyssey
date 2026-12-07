@@ -64,6 +64,10 @@ describe('Item 4: Padded tests and hardcode resistance', () => {
       const lesson = ALL_LESSONS.find((l) => l.id === id)!;
       expect(lesson).toBeTruthy();
 
+      // Lessons graded on exact stdout have no function to hardcode against:
+      // the printed output IS the answer, so this attack model does not apply.
+      if (!lesson.tests || lesson.tests.length === 0) return;
+
       const config = buildGradeConfig(lesson);
       const visibleTests = (lesson.tests ?? []).filter((t) => !t.hidden);
       const hiddenTests = (lesson.tests ?? []).filter((t) => t.hidden);

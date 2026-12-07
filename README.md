@@ -28,7 +28,7 @@ PyOdyssey is built with modern web technologies designed for responsiveness and 
 
 - **Frontend core:** React 19, TypeScript, and Vite.
 - **WebAssembly execution runtime:** Real Python 3.12 running inside a dedicated Web Worker via Pyodide. Running off the main UI thread ensures user computations never lock the browser, and runaway loops hit emergency timeout aborts safely.
-- **Design system:** Minimalist, high-contrast dark theme (true black `#000000`, surface `#0C0C0C`, hairline borders `#3A2412`, restrained orange accent `#FF7A1A`). Light theme respects system preferences. All styles use 100% verified CSS custom properties.
+- **Design system:** Minimal near-black workspace (`--bg #0A0A0B`, surfaces `#0F0F11` / `#151517`, hairline `#222226`) with a single orange accent `#FF7A18`. Light theme is a quiet paper variant. All styles use verified CSS custom properties.
 - **Save system:** Safe local storage migration with full backward compatibility across schema versions. Supports base64 export and file download.
 
 ---
@@ -47,7 +47,7 @@ PyOdyssey uses a multi-stage evaluation pipeline to verify learner solutions:
 
 ## Curriculum Structure
 
-### 8 Realms · 75+ playable lessons · 8 mini-projects · 8 Ultimate Trials
+### 9 Realms · 83 playable lessons · 9 mini-projects · 9 Ultimate Trials
 
 | Realm | Title | Concepts Covered |
 |---|---|---|
@@ -59,9 +59,26 @@ PyOdyssey uses a multi-stage evaluation pipeline to verify learner solutions:
 | 6 | Pythonic Sorcery | List/dict comprehensions, `zip()`/`enumerate()`, string cleaning, safe JSON config loading, `Counter` word frequency, exceptions, Pipeline Badge Formatter mini-project |
 | 7 | OOP Citadel | Classes, `self`, `__init__`, class vs instance state, inheritance, polymorphism, `@dataclass` and `@property`, Hero Entity System mini-project |
 | 8 | Practitioner Sanctum | Closures, decorators, generators with `yield`, context managers, testing assertion runner, binary search, two pointers, data cleaning, API route dispatching, Recursive Generator Pipeline mini-project |
+| 9 | The Toolsmith's Library | `import` and modules, `statistics`, JSON parsing and merging, `datetime` arithmetic, regular expressions, `itertools` / `functools`, sorting with keys, Telemetry Report mini-project |
+
+### Learning path
+
+The realms are ordered so each one only assumes the one before it.
+
+| Stage | Realms | What you can do at the end |
+|---|---|---|
+| Foundations | 1 | Print, store values, read input, format strings |
+| Control flow | 2–3 | Branch, loop, and stop runaway loops |
+| Data | 4 | Model real records with lists, dicts, tuples and sets |
+| Abstraction | 5–7 | Write functions, use the Pythonic toolkit, design classes |
+| Professional | 8 | Closures, decorators, generators, tests, algorithms |
+| Real world | 9 | Import modules, parse JSON, handle dates, match patterns, sort records |
+
+Every lesson opens on a **Concept** card: two plain-language lines first, then an optional *Under the hood* block with the mechanics. The first visit also shows *Start building*; after that the card stays available as a reference while you work.
 
 ### Pedagogy & Problem Standards
 
+- **Concept first:** Every lesson renders its `toybox` explanation above the task, with the deeper `underHood` mechanics behind a single disclosure. A first visit gates on a *Start building* step, so reading precedes typing.
 - **Three-part layout:** Every problem displays statement, real example function call and expected output, and a one-line task.
 - **Hidden three-tier hints:** Hints stay collapsed until requested:
   1. *Concept:* Core Python mechanics and behavior.

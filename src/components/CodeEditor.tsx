@@ -223,7 +223,7 @@ interface CodeEditorProps {
   readOnly?: boolean;
 }
 
-const LINE_HEIGHT = 25.5;
+const LINE_HEIGHT = 24;
 
 export function CodeEditor({
   value,
@@ -232,9 +232,9 @@ export function CodeEditor({
   issues,
   hasChecked = false,
   onCaretChange,
-  onRun,
-  onRunWithoutTests,
-  onStep,
+  onRun: _onRun,
+  onRunWithoutTests: _onRunWithoutTests,
+  onStep: _onStep,
   readOnly = false,
 }: CodeEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -296,9 +296,6 @@ export function CodeEditor({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-      event.preventDefault();
-      if (event.shiftKey) onStep?.();
-      else onRun?.();
       return;
     }
 
@@ -337,14 +334,6 @@ export function CodeEditor({
 
     if (event.key === 'Enter') {
       if (event.ctrlKey || event.metaKey) {
-        event.preventDefault();
-        if (event.shiftKey) {
-          if (onRunWithoutTests) onRunWithoutTests();
-          else onStep?.();
-        } else {
-          onRun?.();
-        }
-        textareaRef.current?.focus();
         return;
       }
       event.preventDefault();
@@ -492,23 +481,25 @@ export function CodeEditor({
         />
         {!value.trim() ? (
           <div className="editor-placeholder">
-            <span className="prompt-mark">›</span> type your first Python spell...
+            <span className="prompt-mark">›</span> Write your Python solution…
             <span className="editor-caret-hint" />
           </div>
         ) : null}
       </div>
 
-      {/* Status Bar: Sentence case, 12px, --text-muted */}
+      {/* Status Bar */}
       <div className="editor-statusbar">
         <div className="editor-status-left">
-          <span className="status-dot" />
+          <span className="status-dot" aria-hidden="true" />
           <span>Python 3.12</span>
           <span className="status-sep">/</span>
           <span>
-            Line {caretLine}, column {caretColumn}
+            Line {caretLine}, col {caretColumn}
           </span>
         </div>
         <div className="editor-status-right">
+          <span className="editor-shortcut-hint">Ctrl+Enter to run</span>
+          <span className="status-sep editor-shortcut-hint">/</span>
           {issues.some((issue) => issue.severity === 'error') ? (
             <span className="lint-count has-errors">
               {issues.filter((issue) => issue.severity === 'error').length} issue
@@ -520,7 +511,7 @@ export function CodeEditor({
             <span className="lint-count">Not checked yet</span>
           )}
           <span className="status-sep">/</span>
-          <span>{value.length} characters</span>
+          <span>{value.length} chars</span>
         </div>
       </div>
     </div>

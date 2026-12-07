@@ -168,9 +168,9 @@ describe('Small fixes before Stage 1', () => {
     expect(neonGlows ?? []).toEqual([]);
   });
 
-  // 7. Hint ladder: add tieredHints to all 75 lessons; approach never contains a solution line
-  it('7. all 75 lessons have tieredHints and neither concept nor approach contains a solution line', () => {
-    expect(ALL_LESSONS).toHaveLength(75);
+  // 7. Hint ladder: every lesson needs tieredHints; approach never leaks a solution line.
+  it('7. all lessons have tieredHints and neither concept nor approach contains a solution line', () => {
+    expect(ALL_LESSONS.length).toBeGreaterThanOrEqual(75);
     const missingTiered: string[] = [];
     const leakedLines: string[] = [];
 

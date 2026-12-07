@@ -115,7 +115,6 @@ print(clean_log("  [WARN] CPU temperature high  "))
     { label: 'All test cases pass', kind: 'output', value: 'WARN: CPU temperature high' },
   ],
   hint: 'Use find("[") and find("]") to locate the tag, then slice and format with an f-string.',
-  xray: 'def clean_log(entry: str) -> str:\n    text = entry.strip()\n    tag = text[text.find("[") + 1:text.find("]")]\n    return f"{tag}: {text[text.find(\']\') + 1:].strip()}"',
   xp: 75,
   coins: 35,
   starLines: 8,
@@ -246,7 +245,6 @@ print(safe_load_config('{"port": 8080}', {"port": 3000}))
     { label: 'All test cases pass', kind: 'output', value: "{'port': 8080}" },
   ],
   hint: 'Wrap json.loads(raw_json) inside a try block and return fallback in the except block.',
-  xray: 'import json\ndef safe_load_config(raw_json, fallback):\n    try:\n        return json.loads(raw_json)\n    except Exception:\n        return fallback',
   xp: 85,
   coins: 40,
   starLines: 12,
@@ -377,7 +375,6 @@ print(top_frequent_words("echo beacon echo signal beacon echo", 2))
     { label: 'All test cases pass', kind: 'output', value: "['echo', 'beacon']" },
   ],
   hint: 'Split the text into words, pass them to Counter, and extract words from counts.most_common(k).',
-  xray: 'from collections import Counter\ndef top_frequent_words(text, k):\n    return [w for w, _ in Counter(text.split()).most_common(k)]',
   xp: 80,
   coins: 40,
   starLines: 8,
@@ -522,7 +519,6 @@ print(calculate_inventory_value("Core", 5, 20.0))
     { label: 'All test cases pass', kind: 'output', value: '100.0' },
   ],
   hint: 'Decorate total_value with @property and return float(self.quantity * self.unit_price).',
-  xray: 'from dataclasses import dataclass\n@dataclass\nclass InventoryRecord:\n    name: str\n    quantity: int\n    unit_price: float\n    @property\n    def total_value(self):\n        return float(self.quantity * self.unit_price)',
   xp: 95,
   coins: 45,
   starLines: 17,
@@ -542,6 +538,10 @@ class InventoryRecord:
     @property
     def total_value(self) -> float:
         return float(self.quantity * self.unit_price)
+
+def calculate_inventory_value(name: str, quantity: int, unit_price: float) -> float:
+    item = InventoryRecord(name, quantity, unit_price)
+    return item.total_value
 `,
   },
 };
@@ -658,7 +658,6 @@ print(collect_chunks([1, 2, 3, 4, 5], 2))
     { label: 'All test cases pass', kind: 'output', value: '[[1, 2], [3, 4], [5]]' },
   ],
   hint: 'Iterate over range(0, len(items), size) and yield items[i:i + size].',
-  xray: 'def chunk_stream(items, size):\n    for i in range(0, len(items), size):\n        yield items[i:i + size]',
   xp: 90,
   coins: 45,
   starLines: 8,
@@ -670,6 +669,9 @@ print(collect_chunks([1, 2, 3, 4, 5], 2))
     skeleton: `def chunk_stream(items: list, size: int):
     for i in range(0, len(items), size):
         yield items[i:i + size]
+
+def collect_chunks(items: list, size: int) -> list:
+    return list(chunk_stream(items, size))
 `,
   },
 };
@@ -786,7 +788,6 @@ print(run_assertions(["assert 2 + 2 == 4", "assert 1 == 0"]))
     { label: 'All test cases pass', kind: 'output', value: "{'passed': 1, 'failed': 1}" },
   ],
   hint: 'Initialize counters, call exec(stmt, {}) inside try/except, and return {"passed": passed, "failed": failed}.',
-  xray: 'def run_assertions(assertions):\n    p = sum(1 for s in assertions if not _fails(s))\n    return {"passed": p, "failed": len(assertions) - p}',
   xp: 90,
   coins: 45,
   starLines: 14,
@@ -931,7 +932,6 @@ print(binary_search([10, 20, 30, 40, 50], 30))
     { label: 'All test cases pass', kind: 'output', value: '2' },
   ],
   hint: 'Maintain low and high pointers, calculate mid = (low + high) // 2, and update bounds accordingly.',
-  xray: 'def binary_search(nums, target):\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if nums[mid] == target: return mid\n        elif nums[mid] < target: low = mid + 1\n        else: high = mid - 1\n    return -1',
   xp: 95,
   coins: 45,
   starLines: 16,
@@ -1085,7 +1085,6 @@ print(two_sum_sorted([1, 2, 4, 7, 11, 15], 15))
     { label: 'All test cases pass', kind: 'output', value: '[2, 4]' },
   ],
   hint: 'Check nums[left] + nums[right]. If current < target, increment left; if > target, decrement right.',
-  xray: 'def two_sum_sorted(nums, target):\n    l, r = 0, len(nums) - 1\n    while l < r:\n        s = nums[l] + nums[r]\n        if s == target: return [l, r]\n        elif s < target: l += 1\n        else: r -= 1\n    return None',
   xp: 95,
   coins: 45,
   starLines: 17,
@@ -1214,7 +1213,6 @@ print(clean_user_records([{"id": 1, "email": " NOVA@SPACE.ORG "}, {"id": 2, "ema
     { label: 'All test cases pass', kind: 'output', value: "[{'id': 1, 'email': 'nova@space.org'}]" },
   ],
   hint: 'Check if record has a non-None email string, then append a copy with email.strip().lower().',
-  xray: 'def clean_user_records(records):\n    return [{**r, "email": r["email"].strip().lower()} for r in records if r.get("email")]',
   xp: 90,
   coins: 45,
   starLines: 11,
@@ -1346,7 +1344,6 @@ print(extract_api_routes(["GET /api/health", "POST /api/users", "GET /api/items"
     { label: 'All test cases pass', kind: 'output', value: "{'GET': ['/api/health', '/api/items'], 'POST': ['/api/users']}" },
   ],
   hint: 'Split each line into method and path, initialize list in dict if needed, and append the path.',
-  xray: 'def extract_api_routes(endpoints):\n    r = {}\n    for e in endpoints:\n        m, p = e.strip().split()\n        r.setdefault(m, []).append(p)\n    return r',
   xp: 95,
   coins: 45,
   starLines: 14,

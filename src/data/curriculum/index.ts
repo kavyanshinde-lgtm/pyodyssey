@@ -7,6 +7,7 @@ import { realm5 } from './realm5';
 import { realm6 } from './realm6';
 import { realm7 } from './realm7';
 import { realm8 } from './realm8';
+import { realm9 } from './realm9';
 
 export * from './types';
 export * from './helpers';
@@ -20,6 +21,7 @@ export const REALMS: Realm[] = [
   realm6,
   realm7,
   realm8,
+  realm9,
 ];
 
 export const ALL_LESSONS: Lesson[] = REALMS.flatMap((realm) => realm.lessons);
@@ -50,6 +52,7 @@ export const RANKS = [
   { name: 'Data Alchemist', minXp: 1700, icon: 'wand', color: '#FF9F1C' },
   { name: 'OOP Architect', minXp: 2800, icon: 'layers', color: '#4CC9F0' },
   { name: 'Pythonic Practitioner', minXp: 4200, icon: 'crown', color: '#FF2A85' },
+  { name: 'Library Archmage', minXp: 8200, icon: 'orbit', color: '#FF7A18' },
 ] as const;
 
 export function rankForXp(xp: number) {

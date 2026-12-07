@@ -6,7 +6,7 @@ import type { RunResult } from '../src/engine/types';
 
 describe('curriculum integrity', () => {
   it('has a complete connected curriculum', () => {
-    expect(REALMS).toHaveLength(8);
+    expect(REALMS).toHaveLength(9);
     expect(ALL_LESSONS).toHaveLength(TOTAL_LESSONS);
     expect(new Set(ALL_LESSONS.map((lesson) => lesson.id)).size).toBe(ALL_LESSONS.length);
     for (const realm of REALMS) {
@@ -22,7 +22,7 @@ describe('curriculum integrity', () => {
 
   it('every ultimate trial is a three-wave revision with usable metadata', () => {
     const trials = ALL_LESSONS.filter((lesson) => lesson.isTrial);
-    expect(trials).toHaveLength(8);
+    expect(trials).toHaveLength(9);
     for (const trial of trials) {
       expect(trial.trial, trial.id).toBeTruthy();
       expect(trial.trial?.rounds, trial.id).toHaveLength(3);
@@ -31,7 +31,6 @@ describe('curriculum integrity', () => {
         expect(round.goals, `${trial.id}/${round.id}`).toHaveLength(3);
         expect(round.requirements.length, `${trial.id}/${round.id}`).toBeGreaterThanOrEqual(3);
         expect(round.solution.trim().length, round.id).toBeGreaterThan(0);
-        expect(round.xray, round.id).toBe(round.solution);
       }
     }
   });
@@ -41,7 +40,6 @@ describe('curriculum integrity', () => {
       expect(lesson.goals, lesson.id).toHaveLength(3);
       expect(lesson.requirements.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.solution.trim().length, lesson.id).toBeGreaterThan(0);
-      expect(lesson.xray.trim().length, lesson.id).toBeGreaterThan(0);
       expect(lesson.toybox, lesson.id).toHaveLength(2);
       expect(lesson.underHood.length, lesson.id).toBeGreaterThanOrEqual(2);
     }

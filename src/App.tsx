@@ -39,6 +39,7 @@ import {
   defaultSave,
   loadSave,
   persistSave,
+  recordLessonRunStart,
   totalStars,
   touchStreak,
   type SaveData,
@@ -154,7 +155,7 @@ const SANDBOX_BASE: Omit<Lesson, 'scene'> = {
   order: 0,
   title: 'Sandbox / Playground',
   chip: 'sandbox',
-  icon: '🧪',
+  icon: 'code',
   difficulty: 3,
   minutes: 0,
   prompt: 'No levels. No rules. Real Python.',
@@ -166,7 +167,6 @@ const SANDBOX_BASE: Omit<Lesson, 'scene'> = {
   goals: [],
   requirements: [],
   hint: 'Try a class, a generator, or a recursive function.',
-  xray: '',
   xp: 0,
   coins: 0,
   starLines: 999,
@@ -207,7 +207,7 @@ function blockedImport(source: string): { name: string; line: number } | null {
 }
 
 function celebrate(big = false) {
-  const colors = ['#00F5D4', '#FF2A85', '#FEE440', '#5EFF8F', '#9D4EDD', '#ffffff'];
+  const colors = ['#38BDF8', '#FF7A1A', '#FBBF24', '#34D399', '#F4F1EC'];
   confetti({
     particleCount: big ? 140 : 74,
     spread: big ? 115 : 70,
@@ -275,11 +275,11 @@ export default function App() {
   const [gaze, setGaze] = useState({ x: 0, y: 0.8 });
   const [petMood, setPetMood] = useState<PyroState | null>(null);
   const [petMessage, setPetMessage] = useState<string | null>(null);
-  const [xrayOpen, setXrayOpen] = useState(false);
   const [modal, setModal] = useState<ModalKind>(null);
   const [reward, setReward] = useState<RewardData | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [stageOpen, setStageOpen] = useState(false);
   const [offlineReady, setOfflineReady] = useState(false);
   const [engine, setEngine] = useState<{ status: EngineStatus; message: string }>(() => pythonEngine.getStatus());
 
@@ -366,7 +366,6 @@ export default function App() {
     setFriendlyError(null);
     setLintIssues([]);
     setTraceContext(null);
-    setXrayOpen(false);
     setDemoState('idle');
   }, [clearRewardTimers]);
 
@@ -553,7 +552,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    if (typeof window === 'undefined' || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
 
     navigator.serviceWorker
       .register('./sw.js')
@@ -737,7 +736,7 @@ export default function App() {
       });
       audio.error();
       const failure = pendingReport.failures[0]?.label ?? 'The output did not match the mission.';
-      showToast(`${failure} — check the X-Ray matrix.`, 'warn');
+      showToast(`${failure} — check Show hint.`, 'warn');
       return;
     }
 
@@ -799,6 +798,7 @@ export default function App() {
       lessons: {
         ...save.lessons,
         [completedLesson.id]: {
+          ...previous,
           stars: starsEarned,
           bestStars: Math.max(previousBest, starsEarned),
           code: pending.code,
@@ -867,7 +867,7 @@ export default function App() {
       const timer = window.setTimeout(() => setReward(rewardData), delay);
       rewardTimersRef.current.push(timer);
     } else {
-      showToast(`Practice clear · ${starsEarned}★ · no new stars this time.`, 'info');
+      showToast(`Practice clear · ${starsEarned} stars · no new stars this time.`, 'info');
     }
   };
 
@@ -899,33 +899,17 @@ export default function App() {
       setFriendlyError(null);
       setTraceContext(null);
       setPlayback('running');
-      setXrayOpen(false);
 
       const lineCount = codeSnapshot.split('\n').filter((line) => line.trim()).length;
       setSave((previous) => {
-        const nextState: SaveData = {
+        if (currentMode === 'lesson') {
+          return recordLessonRunStart(previous, selectedLesson.id, codeSnapshot, lineCount);
+        }
+        return {
           ...previous,
           totalRuns: previous.totalRuns + 1,
           totalLines: previous.totalLines + lineCount,
         };
-        if (currentMode === 'lesson') {
-          const prior = previous.lessons[selectedLesson.id];
-          nextState.lessons = {
-            ...previous.lessons,
-            [selectedLesson.id]: {
-              stars: prior?.stars ?? 0,
-              bestStars: prior?.bestStars ?? 0,
-              code: codeSnapshot,
-              completedAt: prior?.completedAt ?? '',
-              attempts: (prior?.attempts ?? 0) + 1,
-              bestLines: prior?.bestLines && prior.bestLines > 0
-                ? Math.min(prior.bestLines, lineCount)
-                : lineCount,
-              hintsUsed: prior?.hintsUsed ?? 0,
-            },
-          };
-        }
-        return nextState;
       });
 
       const blocked = blockedImport(codeSnapshot);
@@ -1082,71 +1066,6 @@ export default function App() {
     [activeLesson, code, lesson, mode, playback, sandboxLesson, sandboxStdin, showToast, clearRewardTimers, trialRoundIndex],
   );
 
-  const handleDemo = useCallback(async () => {
-    if (mode !== 'lesson' || demoState === 'running' || playback === 'running') return;
-    if (!activeLesson.solution.trim()) return;
-    audio.unlock();
-    resetTransient();
-    const token = runTokenRef.current;
-    const selectedLesson = lesson;
-    const roundIndex = selectedLesson.isTrial ? trialRoundIndex : 0;
-    const demoCode = activeLesson.solution;
-    setDemoState('running');
-    setPlayback('running');
-    setXrayOpen(false);
-    try {
-      const result = await pythonEngine.run(demoCode, {
-        stdin: activeLesson.stdin ?? selectedLesson.stdin ?? [],
-        timeLimitMs: 4000,
-        maxFrames: 220,
-      });
-      if (token !== runTokenRef.current) return;
-      setRun(result);
-      setFrames(result.frames);
-      setTraceContext({ code: demoCode, mode: 'lesson', lessonId: selectedLesson.id, roundIndex });
-      if (result.error) {
-        const previousFrame = result.frames[result.frames.length - 1];
-        setFriendlyError(
-          translateRuntimeError(result.error, {
-            source: demoCode,
-            knownNames: Object.keys(previousFrame?.locals ?? {}),
-          }),
-        );
-        setPlayback('error');
-        setDemoState('idle');
-        setFrameIndex(Math.max(0, result.frames.length - 1));
-        audio.error();
-        return;
-      }
-      setFrameIndex(0);
-      setPlayback('playing');
-      pendingRef.current = {
-        token,
-        mode: 'lesson',
-        lesson: selectedLesson,
-        challenge: activeLesson,
-        roundIndex,
-        code: demoCode,
-        run: result,
-        report: null,
-        demo: true,
-      };
-    } catch (error) {
-      if (token !== runTokenRef.current) return;
-      setPlayback('error');
-      setDemoState('idle');
-      setFriendlyError({
-        title: 'The example could not run',
-        message: error instanceof Error ? error.message : 'The Python core is still rebuilding.',
-        hint: 'Wait a moment, then press Watch It Run again.',
-        line: null,
-        rawType: 'EngineError',
-        rawMessage: '',
-      });
-      audio.error();
-    }
-  }, [activeLesson, demoState, lesson, mode, playback, resetTransient, trialRoundIndex]);
-
   useEffect(() => {
     if (playback !== 'playing' || frames.length === 0) return;
     if (frameIndex >= frames.length - 1) {
@@ -1216,15 +1135,6 @@ export default function App() {
     }
     stepFrame();
   }, [frames.length, handleRun, stepFrame, traceMatches]);
-
-  const copyHint = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(activeLesson.xray);
-      showToast('Hint copied to clipboard.', 'info');
-    } catch {
-      showToast('Clipboard blocked. Select the hint text manually.', 'warn');
-    }
-  }, [activeLesson.xray, showToast]);
 
   const recordHintUsed = useCallback((tier: number) => {
     setSave((previous) => {
@@ -1365,19 +1275,15 @@ export default function App() {
     : friendlyError
       ? friendlyError.title
       : phase === 'study'
-        ? demoState === 'running'
-          ? 'Watch the stage. This is the reference pattern doing the work.'
-          : playback === 'success' && demoState === 'done'
-            ? 'That is the pattern. Now predict the output, then build your own version.'
-            : studyDone
-              ? 'Study sealed. Switch to Build and make the machine yours.'
-              : 'Read the idea, watch the example, then predict the result. No test yet.'
+        ? studyDone
+          ? 'Study sealed. Switch to Build and make the machine yours.'
+          : 'Read the idea, then predict the result. No test yet.'
         : playback === 'success' || visibleReport?.passed
           ? 'FIREBREATH! Every check is green. I could eat a whole syntax tree.'
           : playback === 'error'
             ? 'The test matrix is not happy. Check the flags. We can fix this.'
             : lintErrors.length > 0
-              ? `X-Ray flagged ${lintErrors[0].title.toLowerCase()}. Line ${lintErrors[0].line}. I brought a stop sign.`
+              ? `Linter flagged ${lintErrors[0].title.toLowerCase()}. Line ${lintErrors[0].line}. I brought a stop sign.`
               : playback === 'running'
                 ? 'The WebAssembly Python core is chewing on your spell...'
                 : playback === 'playing'
@@ -1414,7 +1320,12 @@ export default function App() {
   }, [handleRun]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', save.theme === 'light' ? 'light' : 'dark');
+    const mode = save.theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', mode);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', mode === 'light' ? '#FAF7F2' : '#000000');
+    }
   }, [save.theme]);
 
   const currentAttempts = save.lessons[activeLesson.id]?.attempts ?? 0;
@@ -1425,12 +1336,18 @@ export default function App() {
       className={`app-shell mode-${mode} ${playback} ${sidebarOpen ? 'sidebar-open' : ''}`}
       data-theme={save.theme === 'light' ? 'light' : 'dark'}
     >
+      <a className="skip-link" href="#main-workspace">
+        Skip to workspace
+      </a>
+
       <TopBar
         save={save}
         mode={mode}
         completed={completed}
         dueCount={dueCount}
         brainMode={brainMode}
+        stageOpen={stageOpen}
+        onToggleStage={() => setStageOpen((prev) => !prev)}
         onBrainMode={setBrainMode}
         onMode={switchMode}
         onOpenSave={() => setModal('save')}
@@ -1440,7 +1357,10 @@ export default function App() {
         offlineReady={offlineReady}
       />
 
-      <div className="app-layout">
+      <main
+        id="main-workspace"
+        className={`app-layout ${mode !== 'review' && stageOpen ? 'with-stage' : ''}`}
+      >
         {mode === 'review' ? (
           <ReviewPanel
             allLessons={ALL_LESSONS}
@@ -1452,18 +1372,23 @@ export default function App() {
           />
         ) : (
           <>
-            {/* Left Pane: Problem Statement, Examples, Hints */}
+            {/* Left Pane: Mission Brief, Live Checkpoints, Hints */}
             <ProblemPane
               lesson={activeLesson}
+              realmName={activeRealm.name}
+              goals={goals}
               stats={{ bestStars, attempts: currentAttempts }}
               scratchMode={scratchMode}
               hintsUsed={save.lessons[activeLesson.id]?.hintsUsed ?? 0}
+              brainMode={brainMode}
+              phase={phase}
               report={visibleReport}
               onRecordHint={recordHintUsed}
               onMarkStudy={markStudyDone}
+              onPhaseChange={handlePhaseChange}
             />
 
-            {/* Right Pane: Code Editor (dominant >= 60%) + Terminal Output Directly Below */}
+            {/* Center Pane: Machined Code Editor + Test/Output Deck */}
             <EditorPane
               lesson={activeLesson}
               code={code}
@@ -1488,6 +1413,39 @@ export default function App() {
               onOpenVisualize={() => setVisualizeOpen(true)}
               onCaretChange={handleCaret}
             />
+
+            {/* Right Pane (>= 1220px): Docked Live Machine Stage & Pyro Telemetry */}
+            {stageOpen ? (
+              <aside className="stage-dock" aria-label="Live Machine Bay">
+                <div className={`pyro-telemetry mood-${pyroState}`}>
+                  <span className="pyro-dot" aria-hidden="true" />
+                  <div className="pyro-telemetry-copy">
+                    <span className="pyro-tag">PYRO CORE · {pyroState.toUpperCase()}</span>
+                    <span className="pyro-message">{pyroMessage}</span>
+                  </div>
+                </div>
+                <div className="stage-dock-shell">
+                  {!visualizeOpen ? (
+                    <div className="stage-dock-stage">
+                      <VisualStage
+                        lesson={activeLesson}
+                        code={code}
+                        frames={frames}
+                        frameIndex={frameIndex}
+                        playback={playback}
+                        speed={speed}
+                        signals={signals}
+                        mode={mode}
+                        onTogglePlay={togglePlay}
+                        onStepFrame={stepFrame}
+                        onScrub={scrubFrame}
+                        onSpeedChange={setSpeed}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              </aside>
+            ) : null}
 
             {/* Collapsible Curriculum Drawer */}
             <div className={`curriculum-drawer ${sidebarOpen ? 'open' : ''}`}>
@@ -1532,21 +1490,28 @@ export default function App() {
             {/* Execution Visualizer Stepper Modal */}
             {visualizeOpen ? (
               <div className="visual-modal-backdrop" onClick={() => setVisualizeOpen(false)}>
-                <div className="visual-modal-dialog" onClick={(e) => e.stopPropagation()}>
+                <div
+                  className="visual-modal-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Live execution visualizer and stepper"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="visual-modal-header">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div className="visual-modal-title-wrap">
                       <Icon name="eye" size={16} />
-                      <strong style={{ fontSize: '13px', fontFamily: 'var(--mono)', letterSpacing: '0.5px' }}>
-                        LIVE EXECUTION VISUALIZER & STEPPER ({frames.length} frames)
+                      <strong className="visual-modal-title">
+                        Execution visualizer ({frames.length} {frames.length === 1 ? 'frame' : 'frames'})
                       </strong>
                     </div>
                     <button
                       type="button"
-                      className="editor-tool"
+                      className="btn btn-quiet"
                       onClick={() => setVisualizeOpen(false)}
-                      style={{ padding: '4px 10px', fontSize: '12px' }}
+                      aria-label="Close execution visualizer"
                     >
-                      <Icon name="close" size={13} /> CLOSE (Esc)
+                      <Icon name="close" size={14} />
+                      <span>Close (Esc)</span>
                     </button>
                   </div>
                   <div className="visual-modal-body">
@@ -1570,7 +1535,7 @@ export default function App() {
             ) : null}
           </>
         )}
-      </div>
+      </main>
 
       {modal === 'save' ? (
         <SaveModal
@@ -1594,8 +1559,8 @@ export default function App() {
       ) : null}
 
       {toast ? (
-        <div className={`toast toast-${toast.kind}`} role="status" key={toast.id}>
-          <span className="toast-icon">
+        <div className={`toast toast-${toast.kind}`} role="status" aria-live="polite" key={toast.id}>
+          <span className="toast-icon" aria-hidden="true">
             <Icon
               name={
                 toast.kind === 'success'
@@ -1612,10 +1577,15 @@ export default function App() {
             />
           </span>
           <span>{toast.message}</span>
-          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss toast">
-            <Icon name="close" size={13} />
+          <button
+            type="button"
+            className="toast-dismiss"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss toast"
+          >
+            <Icon name="close" size={14} />
           </button>
-          <span className="toast-progress" />
+          <span className="toast-progress" aria-hidden="true" />
         </div>
       ) : null}
 

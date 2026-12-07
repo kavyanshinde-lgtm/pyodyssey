@@ -30,15 +30,15 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="fatal-screen">
         <div className="fatal-grid" />
         <div className="fatal-card">
-          <span className="fatal-eyebrow">CORE FAULT · RECOVERY MODE</span>
+          <span className="fatal-eyebrow">Core fault · Recovery mode</span>
           <h1>The machine hit a snag.</h1>
           <p>
-            A visual component failed to render. Your save is still local and untouched. Reload the toybox to bring
+            A visual component failed to render. Your progress remains safely stored in local storage. Reload to bring
             the Python core back online.
           </p>
           <pre>{this.state.detail}</pre>
           <button type="button" onClick={() => window.location.reload()}>
-            <Icon name="refresh" size={16} /> RESTART THE TOYBOX
+            <Icon name="refresh" size={16} /> Restart workbench
           </button>
         </div>
       </div>

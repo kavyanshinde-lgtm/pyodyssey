@@ -70,7 +70,6 @@ const realm4Lessons: Lesson[] = [
       skeleton: 'def add_pet(pets: list[str], new_pet: str) -> list[str]:\n    pets.append(...)\n    return pets',
       solution: 'def add_pet(pets: list[str], new_pet: str) -> list[str]:\n    pets.append(new_pet)\n    return pets\n\npets = ["cat", "dog"]\npets.append("dragon")\nprint(pets)',
     },
-    xray: 'pets.append("dragon")\nprint(pets)',
     xp: 70,
     coins: 30,
     starLines: 8,
@@ -85,6 +84,7 @@ const realm4Lessons: Lesson[] = [
     scene: 'lists',
     difficulty: 3,
     minutes: 6,
+    pure: true,
     prompt:
       'Write a function take_alternates(items) that slices items from index 1 up to index 4 with a step of 2, returning the new list. Examples: take_alternates([10, 20, 30, 40, 50]) -> [20, 40], take_alternates(["a", "b", "c", "d", "e"]) -> ["b", "d"].',
     toybox: [
@@ -143,7 +143,6 @@ const realm4Lessons: Lesson[] = [
       skeleton: 'def take_alternates(items: list) -> list:\n    return items[...:...:...]',
       solution: 'def take_alternates(items: list) -> list:\n    return items[1:4:2]\n\nnums = [10, 20, 30, 40, 50]\nprint(nums[1:4:2])',
     },
-    xray: 'print(nums[1:4:2])',
     xp: 80,
     coins: 35,
     starLines: 8,
@@ -207,10 +206,9 @@ const realm4Lessons: Lesson[] = [
     tieredHints: {
       concept: 'Tuples are immutable ordered sequences defined with parentheses. Zero-based indexing accesses their values.',
       approach: 'Access the second element of the coords tuple by reading index 1.',
-      skeleton: 'def get_second_coord(coords: tuple = (3, 7)) -> int:\n    return coords[...]\n\ncoords = (3, 7)\nprint(coords[1])',
-      solution: 'def get_second_coord(coords: tuple = (3, 7)) -> int:\n    return coords[1]\n\ncoords = (3, 7)\nprint(coords[1])',
+      skeleton: 'def get_y(coords: tuple = (3, 7)) -> int:\n    return coords[...]\n\ncoords = (3, 7)\nprint(coords[1])',
+      solution: 'def get_y(coords: tuple = (3, 7)) -> int:\n    return coords[1]\n\ncoords = (3, 7)\nprint(coords[1])',
     },
-    xray: 'coords = (3, 7)\nprint(coords[1])',
     xp: 70,
     coins: 30,
     starLines: 8,
@@ -225,6 +223,7 @@ const realm4Lessons: Lesson[] = [
     scene: 'sets',
     difficulty: 3,
     minutes: 6,
+    pure: true,
     prompt: 'Create a set crew with "Nova", "Echo", and a duplicate "Nova". Print its length.',
     toybox: [
       'A set is a bag that refuses duplicates.',
@@ -277,7 +276,6 @@ const realm4Lessons: Lesson[] = [
       skeleton: 'def unique_crew_count(members: list = ["Nova", "Echo", "Nova"]) -> int:\n    return len(set(...))\n\ncrew = {"Nova", "Echo", "Nova"}\nprint(len(crew))',
       solution: 'def unique_crew_count(members: list = ["Nova", "Echo", "Nova"]) -> int:\n    return len(set(members))\n\ncrew = {"Nova", "Echo", "Nova"}\nprint(len(crew))',
     },
-    xray: 'print(len(crew))',
     xp: 80,
     coins: 35,
     starLines: 8,
@@ -292,6 +290,7 @@ const realm4Lessons: Lesson[] = [
     scene: 'dicts',
     difficulty: 3,
     minutes: 6,
+    pure: true,
     prompt: 'Build a hero dictionary with name "Nova" and level 7, then print the level by key.',
     toybox: [
       'A dictionary is a magic vending machine.',
@@ -344,7 +343,6 @@ const realm4Lessons: Lesson[] = [
       skeleton: 'def get_hero_level(hero: dict) -> int:\n    return hero[...]\n\nhero = {"name": "Nova", "level": 7}\nprint(hero["level"])',
       solution: 'def get_hero_level(hero: dict) -> int:\n    return hero["level"]\n\nhero = {"name": "Nova", "level": 7}\nprint(hero["level"])',
     },
-    xray: 'print(hero["level"])',
     xp: 85,
     coins: 40,
     starLines: 8,
@@ -412,7 +410,6 @@ const realm4Lessons: Lesson[] = [
       skeleton: 'def get_second_member_name(party: dict) -> str:\n    return party["members"][...]["name"]\n\nparty = {\n    "leader": "Nova",\n    "members": [\n        {"name": "Rune"},\n        {"name": "Echo"}\n    ]\n}\nprint(party["members"][1]["name"])',
       solution: 'def get_second_member_name(party: dict) -> str:\n    return party["members"][1]["name"]\n\nparty = {\n    "leader": "Nova",\n    "members": [\n        {"name": "Rune"},\n        {"name": "Echo"}\n    ]\n}\nprint(party["members"][1]["name"])',
     },
-    xray: 'print(party["members"][1]["name"])',
     xp: 95,
     coins: 45,
     starLines: 10,
@@ -460,7 +457,7 @@ const realm4Boss = bossLesson(
     tieredHints: {
       concept: 'Dictionaries use dict.get(key, 0) to safely retrieve existing counts or default to 0.',
       approach: 'In add_stock, increment the current quantity for item by qty using a default of zero. In total_quantity, sum all inventory quantities together.',
-      skeleton: 'def add_stock(inv: dict, item: str, qty: int) -> dict:\n    inv[item] = inv.get(item, 0) + qty\n    return inv',
+      skeleton: 'def add_stock(inv: dict, item: str, qty: int) -> dict:\n    inv[item] = inv.get(item, 0) + qty\n    return inv\n\ndef total_quantity(inv: dict) -> int:\n    return sum(inv.values())',
       solution: 'def add_stock(inv: dict, item: str, qty: int) -> dict:\n    inv[item] = inv.get(item, 0) + qty\n    return inv\n\ndef total_quantity(inv: dict) -> int:\n    return sum(inv.values())\n\nloot = {"core": 3, "shards": [5, 8]}\ntotal = loot["core"] + loot["shards"][1]\nprint(f"LOOT: {total}")',
     },
     predictQuestion: {
@@ -498,7 +495,6 @@ const realm4Boss = bossLesson(
       { label: 'LOOT: 11 is printed', kind: 'output', value: 'LOOT: 11' },
     ],
     hint: '3 + 8 = 11. Access loot["core"] and loot["shards"][1], then interpolate total.',
-    xray: 'total = loot["core"] + loot["shards"][1]\nprint(f"LOOT: {total}")',
     xp: 180,
     coins: 120,
     starLines: 15,
@@ -616,6 +612,6 @@ export const realm4: Realm = {
   accent: '#FEE440',
   tagline: 'Store anything. Find everything.',
   lore: 'Trains of cargo, glass-frozen relics, and vending machines with teeth.',
-  unlockXp: 1100,
+  unlockXp: 2200,
   lessons: [...realm4Lessons, realm4Boss, realm4Trial],
 };

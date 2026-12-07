@@ -1,6 +1,6 @@
 /* ==========================================================================
    PyOdyssey Code Editor Styles
-   Minimalist, precise, 15px JetBrains Mono, 52px gutter.
+   Deep recessed canvas, illuminated active cursor beam, crisp syntax tokens.
    ========================================================================== */
 
 .code-editor {
@@ -10,11 +10,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--surface);
-  color: #E7E5E4;
+  background: var(--editor-bg);
+  color: var(--syn-plain);
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 25.5px;
+  font-size: 14.5px;
+  line-height: 24px;
   font-feature-settings: 'liga' 1, 'calt' 1;
 }
 
@@ -34,23 +34,29 @@
   overflow: hidden;
 }
 
-/* Layer (a): Current-line highlight (z-index: 1, behind all text) */
+/* Layer (a): Illuminated current-line beam */
 .editor-active-line {
   position: absolute;
   left: var(--gutter-w);
   right: 0;
-  height: 25.5px;
-  background: var(--surface-high);
+  height: 24px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-left: 2px solid var(--accent);
   pointer-events: none;
   z-index: 1;
   box-sizing: border-box;
 }
 
+[data-theme='light'] .editor-active-line {
+  background: linear-gradient(90deg, rgba(217, 84, 10, 0.08) 0%, rgba(26, 22, 18, 0.03) 45%, transparent 100%);
+}
+
 .editor-active-line.has-issue {
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.14) 0%, transparent 100%);
   border-left: 2px solid var(--fail);
 }
 
-/* Layer (b): Syntax-highlighted text (z-index: 2, above highlight) */
+/* Layer (b): Syntax-highlighted text */
 .editor-canvas {
   position: absolute;
   top: 0;
@@ -71,81 +77,69 @@
   word-wrap: normal;
   overflow-wrap: normal;
   tab-size: 4;
-  color: #E7E5E4;
+  color: var(--syn-plain);
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 25.5px;
+  font-size: 14.5px;
+  line-height: 24px;
   letter-spacing: 0;
   font-feature-settings: 'liga' 1, 'calt' 1;
   box-sizing: border-box;
   z-index: 2;
 }
 
-/* Syntax Tokens */
+/* Theme-Aware Syntax Tokens */
 .tok {
   display: inline;
 }
 
 .tok-plain {
-  color: #E7E5E4;
+  color: var(--syn-plain);
 }
 
-.tok-keyword {
-  color: #FF8A3D;
+.tok-keyword,
+.tok-constant,
+.tok-decorator {
+  color: var(--syn-keyword);
   font-weight: 500;
 }
 
-.tok-constant {
-  color: #FF8A3D;
+.tok-self {
+  color: var(--syn-keyword);
+  font-style: italic;
 }
 
-.tok-function {
-  color: #7DD3FC;
+.tok-function,
+.tok-builtin,
+.tok-classname {
+  color: var(--syn-function);
 }
 
 .tok-string {
-  color: #A7F3D0;
+  color: var(--syn-string);
 }
 
 .tok-number {
-  color: #FDE68A;
+  color: var(--syn-number);
 }
 
 .tok-comment {
-  color: var(--text-faint);
+  color: var(--syn-comment);
   font-style: italic;
-}
-
-.tok-builtin {
-  color: #7DD3FC;
-}
-
-.tok-classname {
-  color: #7DD3FC;
 }
 
 .tok-operator {
-  color: #E7E5E4;
+  color: var(--syn-operator);
 }
 
-.tok-decorator {
-  color: #FF8A3D;
-}
-
-.tok-self {
-  color: #FF8A3D;
-  font-style: italic;
-}
-
-/* Layer (gutter): 52px wide gutter (z-index: 3) */
+/* Layer (c): Line Number Gutter */
 .editor-gutter {
   position: absolute;
   top: 0;
   left: 0;
   width: var(--gutter-w);
   height: 100%;
-  background: var(--surface);
-  border-right: 1px solid var(--line);
+  background: var(--editor-bg);
+  border-right: 1px solid var(--border);
   padding: 16px 0;
   user-select: none;
   z-index: 3;
@@ -153,7 +147,7 @@
 }
 
 .gutter-line {
-  height: 25.5px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -161,21 +155,21 @@
   color: var(--text-faint);
   font-family: var(--font-mono);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   box-sizing: border-box;
-  opacity: 1;
 }
 
 .gutter-line span {
-  color: var(--text-faint) !important;
-  opacity: 1 !important;
+  color: var(--text-faint);
 }
 
 .gutter-line.has-error span {
-  color: var(--fail) !important;
+  color: var(--fail);
+  font-weight: 600;
 }
 
 .gutter-line.has-warning span {
-  color: var(--spark) !important;
+  color: var(--spark);
 }
 
 .gutter-marker {
@@ -184,7 +178,7 @@
   color: var(--fail);
   font-weight: 700;
   cursor: pointer;
-  padding: 0 4px;
+  padding: 0 3px;
   font-size: 11px;
 }
 
@@ -192,7 +186,7 @@
   color: var(--spark);
 }
 
-/* Layer (c): Transparent Textarea over Highlighter (z-index: 4) */
+/* Layer (d): Transparent Editable Textarea */
 .editor-input,
 .editor-textarea {
   position: absolute;
@@ -216,8 +210,8 @@
   tab-size: 4;
   overflow: auto;
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 25.5px;
+  font-size: 14.5px;
+  line-height: 24px;
   letter-spacing: 0;
   font-feature-settings: 'liga' 1, 'calt' 1;
   box-sizing: border-box;
@@ -225,7 +219,7 @@
 }
 
 .editor-input::selection {
-  background: rgba(255, 122, 26, 0.25);
+  background: var(--accent-soft);
   color: transparent;
 }
 
@@ -237,8 +231,8 @@
   color: var(--text-faint);
   pointer-events: none;
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 25.5px;
+  font-size: 14.5px;
+  line-height: 24px;
   z-index: 2;
 }
 
@@ -249,27 +243,29 @@
 
 .editor-caret-hint {
   display: inline-block;
-  width: 8px;
-  height: 15px;
+  width: 2px;
+  height: 16px;
   background: var(--accent);
-  vertical-align: middle;
+  vertical-align: text-bottom;
   margin-left: 4px;
 }
 
 /* Status Bar */
 .editor-statusbar {
-  height: 28px;
+  height: 32px;
   background: var(--surface-high);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
   font-family: var(--font-body);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   user-select: none;
   flex-shrink: 0;
+  gap: 8px;
 }
 
 .editor-status-left,
@@ -277,6 +273,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .status-dot {
@@ -284,10 +282,23 @@
   height: 6px;
   border-radius: 999px;
   background: var(--pass);
+  flex-shrink: 0;
 }
 
 .status-sep {
-  color: var(--line);
+  color: var(--border-strong);
+}
+
+.editor-shortcut-hint {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+@media (max-width: 680px) {
+  .editor-shortcut-hint {
+    display: none;
+  }
 }
 
 .lint-count {
@@ -297,4 +308,5 @@
 
 .lint-count.has-errors {
   color: var(--fail);
+  font-weight: 500;
 }

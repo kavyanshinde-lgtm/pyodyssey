@@ -52,16 +52,19 @@ export function EditorPane({
   onCaretChange,
   hasChecked,
 }: EditorPaneProps) {
-  const [activeTab, setActiveTab] = useState<'tests' | 'output' | 'vars'>('tests');
+  const [activeTab, setActiveTab] = useState<'tests' | 'output' | 'vars'>(mode === 'sandbox' ? 'output' : 'tests');
   const [tickedCount, setTickedCount] = useState<number>(0);
   const isRunning = playback === 'running';
+
+  useEffect(() => {
+    setActiveTab(mode === 'sandbox' ? 'output' : 'tests');
+  }, [mode]);
 
   const testResults = report?.testResults ?? [];
   const passingCount = testResults.filter((t) => t.passed).length;
   const totalCount = testResults.length;
   const allPassed = report?.passed && totalCount > 0;
 
-  // Memorable moment: 60ms staggered tick animation on passing all tests
   useEffect(() => {
     if (allPassed) {
       setTickedCount(0);
@@ -86,57 +89,65 @@ export function EditorPane({
 
   return (
     <div className="editor-column">
-      {/* Code Editor Frame with full 1px orange border */}
       <div className="editor-frame">
-        {/* Header bar (--surface-high) */}
         <div className="editor-header">
-          <span className="editor-filename">{filename}</span>
+          <div className="editor-file-meta">
+            <Icon name="code" size={14} />
+            <span className="editor-filename" translate="no">{filename}</span>
+          </div>
 
           <div className="editor-actions">
             <button
               type="button"
               className="btn btn-quiet"
               onClick={onReset}
+              aria-label="Reset code to starter"
               title="Reset code to starter"
             >
-              Reset
+              <Icon name="reset" size={13} />
+              <span className="editor-action-label-optional">Reset</span>
             </button>
 
             <button
               type="button"
               className="btn btn-quiet"
               onClick={onOpenVisualize}
-              title="Open execution stepper"
+              aria-label="Open execution visualizer"
+              title="Open live execution stepper"
             >
-              Visualize
+              <Icon name="eye" size={14} />
+              <span className="editor-action-label-optional">Visualize</span>
             </button>
 
             <button
               type="button"
-              className="btn btn-outlined"
+              className={`btn ${mode === 'sandbox' ? 'btn-primary' : 'btn-outlined'}`}
               data-testid="run-only-button"
               onClick={onRunWithoutTests}
               disabled={isRunning}
               title="Run code without grading (Ctrl+Shift+Enter)"
             >
-              Run only
+              {mode === 'sandbox' ? <Icon name="play" size={12} /> : null}
+              <span>{mode === 'sandbox' ? (isRunning ? 'Running…' : 'Run code') : 'Run only'}</span>
             </button>
 
-            <button
-              type="button"
-              className="btn btn-primary"
-              data-testid="run-tests-button"
-              onClick={onRunTests}
-              disabled={isRunning}
-              title="Run test suite (Ctrl+Enter)"
-            >
-              Run tests
-            </button>
+            {mode === 'lesson' ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-testid="run-tests-button"
+                onClick={onRunTests}
+                disabled={isRunning}
+                title="Run test suite (Ctrl+Enter)"
+              >
+                <Icon name="play" size={12} />
+                <span>{isRunning ? 'Running…' : 'Run tests'}</span>
+              </button>
+            ) : null}
           </div>
         </div>
 
-        {/* Editor Body */}
-        <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
+        <div className="editor-body-wrap">
           <CodeEditor
             value={code}
             onChange={onCodeChange}
@@ -150,34 +161,48 @@ export function EditorPane({
         </div>
       </div>
 
-      {/* Tests Panel under the editor */}
+      {/* Results & Output Deck */}
       <div className="tests-panel">
-        <div className="tests-tabs-bar">
+        <div className="tests-tabs-bar" role="tablist" aria-label="Execution results">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'tests'}
             className={`tests-tab-btn ${activeTab === 'tests' ? 'active' : ''}`}
             data-testid="tests-tab-button"
             onClick={() => setActiveTab('tests')}
           >
-            Tests {totalCount > 0 ? `${passingCount} of ${totalCount} passing` : ''}
+            <span>Tests</span>
+            {totalCount > 0 ? (
+              <span className={`tests-tab-count ${allPassed ? 'all-pass' : 'has-fail'}`}>
+                {passingCount}/{totalCount}
+              </span>
+            ) : null}
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'output'}
             className={`tests-tab-btn ${activeTab === 'output' ? 'active' : ''}`}
             data-testid="output-tab-button"
             onClick={() => setActiveTab('output')}
           >
-            Output
+            <span>Output</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'vars'}
             className={`tests-tab-btn ${activeTab === 'vars' ? 'active' : ''}`}
             data-testid="variables-tab-button"
             onClick={() => setActiveTab('vars')}
           >
-            Variables ({variables.length})
+            <span>Variables</span>
+            {variables.length > 0 ? (
+              <span className="tests-tab-count">{variables.length}</span>
+            ) : null}
           </button>
         </div>
 
@@ -188,32 +213,50 @@ export function EditorPane({
                 testResults.map((t, idx) => {
                   const isPassing = t.passed;
                   const isTicked = allPassed ? idx < tickedCount : isPassing;
-                  const callText = t.description || (t.hidden ? `Hidden test ${idx + 1}` : t.inputDisplay || `test_${idx + 1}()`);
-                  const expectedVal = t.expectedDisplay || (t.hidden ? '' : '');
+                  const callText =
+                    t.description || (t.hidden ? `Hidden test ${idx + 1}` : t.inputDisplay || `test_${idx + 1}()`);
+                  const expectedVal = t.expectedDisplay || '';
 
                   if (isPassing) {
                     return (
-                      <div key={t.id} className="test-row test-row-pass tick-transition" data-testid="test-result-row" data-status="passed">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span className="test-status-icon" style={{ color: isTicked ? 'var(--pass)' : 'var(--text-faint)' }}>
-                            {isTicked ? '✓' : '○'}
+                      <div
+                        key={t.id}
+                        className="test-row test-row-pass tick-transition"
+                        data-testid="test-result-row"
+                        data-status="passed"
+                      >
+                        <div className="test-row-label">
+                          <span className="test-badge-pill pass" aria-hidden="true">
+                            {isTicked ? 'PASS' : 'RUN'}
                           </span>
                           <span>{callText}</span>
                         </div>
-                        {expectedVal ? <span style={{ color: 'var(--text-muted)' }}>gives {expectedVal}</span> : null}
+                        {expectedVal ? (
+                          <span className="test-row-expected" translate="no">
+                            {expectedVal}
+                          </span>
+                        ) : null}
                       </div>
                     );
                   }
 
-                  // Failing row sits in rose-tinted box
                   return (
-                    <div key={t.id} className="test-row test-row-fail" data-testid="test-result-row" data-status="failed">
+                    <div
+                      key={t.id}
+                      className="test-row test-row-fail"
+                      data-testid="test-result-row"
+                      data-status="failed"
+                    >
                       <div className="test-row-fail-head">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span className="test-status-icon">✕</span>
+                        <div className="test-row-label">
+                          <span className="test-badge-pill fail" aria-hidden="true">FAIL</span>
                           <span>{t.hidden ? `Hidden test ${idx + 1}` : callText}</span>
                         </div>
-                        {expectedVal ? <span style={{ color: 'var(--text-muted)' }}>expected {expectedVal}</span> : null}
+                        {expectedVal ? (
+                          <span className="test-row-expected" translate="no">
+                            expected {expectedVal}
+                          </span>
+                        ) : null}
                       </div>
 
                       {(t.error?.message || t.actualDisplay) && (
@@ -225,28 +268,30 @@ export function EditorPane({
                   );
                 })
               ) : (
-                <div style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '8px 0' }}>
-                  Press "Run tests" to evaluate your solution.
+                <div className="test-empty-state">
+                  Press Run tests (Ctrl+Enter) to verify your solution.
                 </div>
               )}
             </>
           )}
 
           {activeTab === 'output' && (
-            <div className="terminal-output">
+            <div className="terminal-output" translate="no">
               {visibleOutput || (run?.output ?? '') || (friendlyError ? (
                 <div className="terminal-error-block">
                   <strong>{friendlyError.title}</strong>: {friendlyError.message}
-                  {friendlyError.hint ? <div style={{ marginTop: '4px', color: 'var(--text-muted)' }}>{friendlyError.hint}</div> : null}
+                  {friendlyError.hint ? (
+                    <div className="terminal-error-hint">{friendlyError.hint}</div>
+                  ) : null}
                 </div>
               ) : (
-                <span style={{ color: 'var(--text-muted)' }}>No standard output produced.</span>
+                <span className="terminal-empty">No standard output produced yet.</span>
               ))}
             </div>
           )}
 
           {activeTab === 'vars' && (
-            <div style={{ overflowX: 'auto' }}>
+            <div className="variables-table-wrap">
               {variables.length > 0 ? (
                 <table className="variables-table">
                   <thead>
@@ -259,16 +304,16 @@ export function EditorPane({
                   <tbody>
                     {variables.map(([name, val]) => (
                       <tr key={name}>
-                        <td className="var-name">{name}</td>
-                        <td style={{ color: 'var(--text-muted)' }}>{val.type}</td>
-                        <td className="var-val">{val.repr}</td>
+                        <td className="var-name" translate="no">{name}</td>
+                        <td className="var-type" translate="no">{val.type}</td>
+                        <td className="var-val" translate="no">{val.repr}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               ) : (
-                <div style={{ color: 'var(--text-muted)', fontSize: '13px', padding: '8px 0' }}>
-                  No local variables in current execution frame.
+                <div className="test-empty-state">
+                  Run your code to inspect local variables.
                 </div>
               )}
             </div>

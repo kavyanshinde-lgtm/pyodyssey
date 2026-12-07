@@ -287,3 +287,32 @@ export function totalStars(data: SaveData): number {
 export function completedCount(data: SaveData): number {
   return Object.keys(data.lessons).filter((id) => (data.lessons[id]?.bestStars ?? 0) > 0).length;
 }
+
+export function recordLessonRunStart(
+  previous: SaveData,
+  lessonId: string,
+  codeSnapshot: string,
+  lineCount: number,
+): SaveData {
+  const prior = previous.lessons[lessonId];
+  return {
+    ...previous,
+    totalRuns: previous.totalRuns + 1,
+    totalLines: previous.totalLines + lineCount,
+    lessons: {
+      ...previous.lessons,
+      [lessonId]: {
+        ...prior,
+        stars: prior?.stars ?? 0,
+        bestStars: prior?.bestStars ?? 0,
+        code: codeSnapshot,
+        completedAt: prior?.completedAt ?? '',
+        attempts: (prior?.attempts ?? 0) + 1,
+        bestLines: prior?.bestLines && prior.bestLines > 0
+          ? Math.min(prior.bestLines, lineCount)
+          : lineCount,
+        hintsUsed: prior?.hintsUsed ?? 0,
+      },
+    },
+  };
+}
