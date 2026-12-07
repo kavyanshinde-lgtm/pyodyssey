@@ -11,62 +11,97 @@ const realm1Lessons: Lesson[] = [
     icon: 'code',
     scene: 'primitives',
     difficulty: 1,
-    minutes: 3,
-    prompt: 'Print the exact greeting "Hello, PyOdyssey!" to standard output on a single line. Example: stdout -> Hello, PyOdyssey!',
-    statement: 'print() shows text on the screen. The text goes inside quote marks, and the whole thing goes inside the brackets.',
+    minutes: 4,
+    prompt:
+      'The console hands your program one line of text. Read it with input() and print it back exactly, on one line. Example: input "Hello, PyOdyssey!" -> stdout Hello, PyOdyssey!',
+    statement:
+      'print() shows text on the screen. input() catches one line arriving from the console, so the program prints back whatever it was given.',
     example: {
-      call: 'print("Hello, PyOdyssey!")',
-      result: 'Hello, PyOdyssey!',
+      call: 'input()',
+      result: '"Hello, PyOdyssey!"',
     },
-    task: 'Call print() with the exact text "Hello, PyOdyssey!" inside the brackets. One line, no functions yet.',
+    task:
+      'Read the line with input(), store it in a variable named line, then print that variable. The line changes between runs, so never type the greeting yourself.',
     toybox: [
       'print() is a megaphone for your computer.',
-      'Put words in the brackets and the screen shouts them back at you.',
+      'input() is the ear that catches the line arriving from the console.',
     ],
     underHood: [
-      'CPython compiles print("...") into LOAD_GLOBAL print, LOAD_CONST (a PyUnicode object), then CALL. The call writes to sys.stdout, a buffered TextIOWrapper around file descriptor 1.',
-      'The text object is immutable and heap-allocated; its reference count rises when loaded, then falls after the call. Time complexity: O(n) in the number of characters printed.',
-      'Because stdout is buffered, output may sit in memory until a newline or flush. That is why print(..., end="") can appear to lag inside long loops.',
+      'print writes to sys.stdout, a buffered TextIOWrapper around file descriptor 1. The text object it receives is immutable and heap-allocated.',
+      'input() reads one line from sys.stdin, drops the trailing newline and returns a str. This console is pre-fed, so every run stays deterministic.',
+      'Because stdout is buffered, output can sit in memory until a newline or a flush. That is why print(..., end="") can appear to lag inside long loops.',
     ],
-    starter: '# Put the greeting between the quotes inside print().\nprint("Hello, ...")\n',
-    solution: 'print("Hello, PyOdyssey!")',
+    starter: `# One line arrives from the console.
+line = input()
+# Print it back exactly as it arrived.
+`,
+    solution: `line = input()
+print(line)
+`,
     expectedOutput: 'Hello, PyOdyssey!',
-
+    stdin: ['Hello, PyOdyssey!'],
+    tests: [
+      {
+        id: 't1',
+        description: 'Echoes the greeting',
+        stdin: ['Hello, PyOdyssey!'],
+        expectedOutput: 'Hello, PyOdyssey!',
+        hidden: false,
+      },
+      {
+        id: 't2',
+        description: 'Echoes a line it has never seen',
+        stdin: ['Nova reporting in'],
+        expectedOutput: 'Nova reporting in',
+        hidden: true,
+      },
+      {
+        id: 't3',
+        description: 'Digits arrive as text',
+        stdin: ['12 34'],
+        expectedOutput: '12 34',
+        hidden: true,
+      },
+    ],
     goals: [
       {
         id: 'g1',
-        label: 'Call the print megaphone',
-        hint: 'Start with print and a pair of brackets.',
-        pattern: '\\bprint\\s*\\(',
+        label: 'Read the line from the console',
+        hint: 'Call input() with empty brackets.',
+        pattern: 'input\\s*\\(\\s*\\)',
       },
       {
         id: 'g2',
-        label: 'Wrap your message in quotes',
-        hint: 'Text lives inside "double" or \'single\' quotes.',
-        pattern: 'print\\s*\\(\\s*["\']',
+        label: 'Store the line in a variable',
+        hint: 'Put line on the left of the equals sign.',
+        pattern: 'line\\s*=\\s*input\\s*\\(',
       },
       {
         id: 'g3',
-        label: 'Say the secret greeting',
-        hint: 'The message is: Hello, PyOdyssey!',
-        pattern: 'Hello,\\s*PyOdyssey!',
+        label: 'Print the line by name',
+        hint: 'print(line) — no quotes around the name.',
+        pattern: 'print\\s*\\(\\s*line\\s*\\)',
       },
     ],
     requirements: [
-      { label: 'Python compiles and runs', kind: 'pattern', value: '\\bprint\\s*\\(' },
-      { label: 'The greeting reaches the terminal', kind: 'output', value: 'Hello, PyOdyssey!' },
-      { label: 'A real string literal was printed', kind: 'pattern', value: 'print\\s*\\(\\s*["\']Hello,\\s*PyOdyssey!["\']' },
+      { label: 'input() reads one line', kind: 'pattern', value: 'input\\s*\\(' },
+      { label: 'The line is printed by name', kind: 'pattern', value: 'print\\s*\\(\\s*line\\s*\\)' },
+      { label: 'The line reaches the terminal', kind: 'output', value: 'Hello, PyOdyssey!' },
     ],
-    hint: 'print() needs a message inside its brackets. Text needs quote marks around it.',
+    hint: 'input() hands you the line. Put that variable inside print() so whatever arrives is exactly what appears.',
     xp: 40,
     coins: 20,
     starLines: 3,
+    pythonic: 'print\\s*\\(\\s*line\\s*\\)',
     exerciseType: 'code',
     tieredHints: {
-      concept: 'In Python, print(...) writes text to standard output. String literals are enclosed in single or double quotes.',
-      approach: 'Put the greeting text in double quotes inside the print brackets, then run it.',
-      skeleton: 'print("Hello, ...")',
-      solution: 'print("Hello, PyOdyssey!")',
+      concept:
+        'print() writes text to the screen. input() waits for one line from the console and hands it to your program as a string.',
+      approach:
+        'Catch the incoming line, keep it under a short name, then hand that name to the megaphone so the text comes from the console instead of your typing.',
+      skeleton: `line = input()
+print(...)
+`,
     },
     predictQuestion: {
       id: 'pq-r1-1',
@@ -74,7 +109,8 @@ const realm1Lessons: Lesson[] = [
       question: 'What does this program print to standard output?',
       codeSnippet: 'print("3" + "4")\nprint(3 + 4)',
       answer: '34\n7',
-      explanation: 'Quoted digits are strings, so "+" concatenates them into "34". Unquoted digits are integers, producing the arithmetic sum 7.',
+      explanation:
+        'Quoted digits are strings, so "+" concatenates them into "34". Unquoted digits are integers, producing the arithmetic sum 7.',
     },
   },
   {
@@ -87,32 +123,100 @@ const realm1Lessons: Lesson[] = [
     scene: 'primitives',
     difficulty: 1,
     minutes: 4,
-    prompt: 'Assign the string "Nova" to a variable named hero, then print hero to standard output. Example: stdout -> Nova',
-    statement: 'Variables store values under a name so they can be reused.',
+    prompt:
+      'Two lines arrive from the console: a hero name, then a level. Read them into hero and level, then print the name and the level on separate lines. Example: input "Nova", "7" -> stdout Nova then 7',
+    statement: 'Variables store values under a name so they can be reused. Each input() call catches the next line waiting in the console.',
     example: {
       call: 'print(hero)',
       result: 'Nova',
     },
-    task: 'Write hero = "Nova" on the first line, then print(hero) on the second. No function needed this time.',
+    task:
+      'Read the first line into hero and the second into level, then print hero and print level. The console sends new values every run, so store what arrives instead of typing it.',
     toybox: [
       'A variable is a named toy chest.',
       'Put something inside once, then call the chest by name whenever you need it.',
     ],
     underHood: [
-      'A Python name is not a box. It is a key in the frame\'s locals dictionary, bound to a PyObject pointer. hero = "Nova" stores that pointer; the string object itself lives on the heap.',
-      'Binding a new object increments its refcount; rebinding decrements the old object\'s count. When the count reaches zero, CPython frees it.',
+      'A Python name is not a box. It is a key in the frame locals bound to a PyObject pointer, and the string itself lives on the heap.',
+      'Rebinding a name increments the new object refcount and decrements the old one. At zero, CPython frees the previous object.',
       'Name lookup is an average O(1) dict lookup, then a fast local slot in compiled code. Variables can point at any object because Python is dynamically typed.',
     ],
-    starter: '# Put "Nova" inside hero, then print the variable.\nhero = "..."\nprint(hero)\n',
-    solution: 'hero = "Nova"\nprint(hero)',
-    expectedOutput: 'Nova',
-
+    starter: `# Two lines arrive: a hero name, then a level.
+hero = input()
+level = input()
+# Print the name, then the level.
+`,
+    solution: `hero = input()
+level = input()
+print(hero)
+print(level)
+`,
+    expectedOutput: 'Nova\n7',
+    stdin: ['Nova', '7'],
+    tests: [
+      {
+        id: 't1',
+        description: 'Prints Nova then 7',
+        stdin: ['Nova', '7'],
+        expectedOutput: 'Nova\n7',
+        hidden: false,
+      },
+      {
+        id: 't2',
+        description: 'Prints a different pilot and level',
+        stdin: ['Aria', '12'],
+        expectedOutput: 'Aria\n12',
+        hidden: true,
+      },
+      {
+        id: 't3',
+        description: 'Keeps the incoming order',
+        stdin: ['Pixel', '3'],
+        expectedOutput: 'Pixel\n3',
+        hidden: true,
+      },
+    ],
+    goals: [
+      {
+        id: 'g1',
+        label: 'Read the hero name',
+        hint: 'Bind the first input() call to hero.',
+        pattern: 'hero\\s*=\\s*input\\s*\\(',
+      },
+      {
+        id: 'g2',
+        label: 'Read the level into its own variable',
+        hint: 'Bind the second input() call to level.',
+        pattern: 'level\\s*=\\s*input\\s*\\(',
+      },
+      {
+        id: 'g3',
+        label: 'Print both chests in order',
+        hint: 'Print hero first, then level.',
+        pattern: 'print\\s*\\(\\s*hero\\s*\\)[\\s\\S]*print\\s*\\(\\s*level\\s*\\)',
+      },
+    ],
+    requirements: [
+      { label: 'hero is bound to the first line', kind: 'pattern', value: 'hero\\s*=\\s*input\\s*\\(' },
+      { label: 'level is bound to the second line', kind: 'pattern', value: 'level\\s*=\\s*input\\s*\\(' },
+      { label: 'Both values reach the terminal', kind: 'output', value: 'Nova\n7' },
+    ],
+    hint: 'Each input() takes the next line. Store the first in hero, the second in level, then print each variable by name.',
+    xp: 50,
+    coins: 25,
+    starLines: 5,
+    pythonic: 'print\\s*\\(\\s*level\\s*\\)',
     exerciseType: 'code',
     tieredHints: {
-      concept: 'Variables store references to data using the assignment operator (=). Calling print(variable_name) prints its contents.',
-      approach: 'Store the text Nova in a variable named hero, then print that variable by name with no quote marks around it.',
-      skeleton: 'hero = "..."\nprint(hero)',
-      solution: 'hero = "Nova"\nprint(hero)',
+      concept:
+        'A variable binds a name to a value. Every input() call consumes the next line waiting in the console, so two calls give you two different values.',
+      approach:
+        'Catch the name first, then the level underneath it, and show each stored value on its own line.',
+      skeleton: `hero = input()
+level = ...
+print(hero)
+print(...)
+`,
     },
     predictQuestion: {
       id: 'pq-r1-2',
@@ -122,36 +226,6 @@ const realm1Lessons: Lesson[] = [
       answer: 'Pixel',
       explanation: 'Variables point to objects. Reassigning hero makes it refer to the new string "Pixel".',
     },
-    goals: [
-      {
-        id: 'g1',
-        label: 'Create a name called hero',
-        hint: 'Write hero, then an equals sign.',
-        pattern: '^\\s*hero\\s*=',
-        flags: 'm',
-      },
-      {
-        id: 'g2',
-        label: 'Put the string "Nova" inside',
-        hint: 'hero = "Nova"',
-        pattern: 'hero\\s*=\\s*["\']Nova["\']',
-      },
-      {
-        id: 'g3',
-        label: 'Print the chest, not the label',
-        hint: 'Use hero without quote marks inside print().',
-        pattern: 'print\\s*\\(\\s*hero\\s*\\)',
-      },
-    ],
-    requirements: [
-      { label: 'hero is bound to a string', kind: 'pattern', value: 'hero\\s*=\\s*["\']Nova["\']' },
-      { label: 'Nova appears in stdout', kind: 'output', value: 'Nova' },
-      { label: 'The variable is printed by name', kind: 'pattern', value: 'print\\s*\\(\\s*hero\\s*\\)' },
-    ],
-    hint: 'Create it first: hero = "Nova". Then print(hero) — no quotes around the variable name.',
-    xp: 50,
-    coins: 25,
-    starLines: 5,
   },
   {
     id: 'r1-3',
@@ -163,52 +237,66 @@ const realm1Lessons: Lesson[] = [
     scene: 'strings',
     difficulty: 1,
     minutes: 4,
-    prompt: 'Store "nova" in hero, then print its uppercase version using .upper(). Example: stdout -> NOVA',
-    statement: 'The .upper() method transforms string characters to uppercase.',
+    prompt:
+      'Read a word from the console into hero, then print its uppercase copy using .upper(). Example: input "nova" -> stdout NOVA',
+    statement: 'The .upper() method returns a new uppercase copy of a string; the original stays exactly as it was.',
     example: {
       call: 'print(hero.upper())',
       result: 'NOVA',
     },
-    task: 'Bind hero = "nova" on the first line, then print(hero.upper()) on the second. No function needed this time.',
+    task:
+      'Read the word into hero, then print hero.upper(). The console sends a different word each run, so the uppercase copy has to come from the method.',
     toybox: [
       'A string is a glowing scroll of letters.',
       'You cannot scribble on the scroll, but you can print a bright new copy with .upper().',
     ],
     underHood: [
-      'str is an immutable sequence of Unicode code points. CPython uses compact ASCII storage when every character fits in Latin-1, cutting memory roughly fourfold.',
-      's.upper() allocates a brand-new string; the original stays untouched. This immutability makes strings safely shareable and hashable.',
-      'len(s) is O(1) because the length is stored on the object header. Slicing is O(k) for k copied characters. Repeated concatenation in a loop can degrade to O(n²).',
+      'str is an immutable sequence of Unicode code points. CPython stores ASCII-only strings compactly, which cuts memory roughly fourfold.',
+      's.upper() allocates a brand-new string and leaves the original untouched. That immutability makes strings safely shareable and hashable.',
+      'len(s) is O(1) because the length sits in the object header. Repeated concatenation in a loop can degrade to O(n squared).',
     ],
-    starter: '# Bind hero, then print its uppercase copy.\nhero = "nova"\nprint(hero)\n',
-    solution: 'hero = "nova"\nprint(hero.upper())',
+    starter: `# Read the word, then print its uppercase copy.
+hero = input()
+print(hero)
+`,
+    solution: `hero = input()
+print(hero.upper())
+`,
     expectedOutput: 'NOVA',
-
-    exerciseType: 'code',
-    tieredHints: {
-      concept: 'Methods are functions attached to objects. Calling .upper() on a string returns a new string with all letters converted to uppercase.',
-      approach: 'Bind hero to the lowercase word nova, then print the uppercase copy returned by the .upper() method.',
-      skeleton: 'hero = "nova"\nprint(hero....())',
-      solution: 'hero = "nova"\nprint(hero.upper())',
-    },
-    predictQuestion: {
-      id: 'pq-r1-3',
-      focus: 'mutation',
-      question: 'What is printed after calling .upper() without reassigning?',
-      codeSnippet: 'msg = "hello"\nmsg.upper()\nprint(msg)',
-      options: ['hello', 'HELLO', 'None', 'Error'],
-      answer: 'hello',
-      explanation: 'Strings in Python are immutable. msg.upper() returns a new string but does NOT alter msg unless reassigned.',
-    },
+    stdin: ['nova'],
+    tests: [
+      {
+        id: 't1',
+        description: 'nova becomes NOVA',
+        stdin: ['nova'],
+        expectedOutput: 'NOVA',
+        hidden: false,
+      },
+      {
+        id: 't2',
+        description: 'A different word is folded too',
+        stdin: ['pilot'],
+        expectedOutput: 'PILOT',
+        hidden: true,
+      },
+      {
+        id: 't3',
+        description: 'Digits and dashes survive untouched',
+        stdin: ['Nova-7'],
+        expectedOutput: 'NOVA-7',
+        hidden: true,
+      },
+    ],
     goals: [
       {
         id: 'g1',
-        label: 'Bind hero to "nova"',
-        hint: 'hero = "nova"',
-        pattern: 'hero\\s*=\\s*["\']nova["\']',
+        label: 'Read the word into hero',
+        hint: 'Bind input() to hero.',
+        pattern: 'hero\\s*=\\s*input\\s*\\(',
       },
       {
         id: 'g2',
-        label: 'Use a string method',
+        label: 'Use the .upper() method',
         hint: 'Strings carry tools called methods, like .upper().',
         pattern: '\\.\\s*upper\\s*\\(',
       },
@@ -221,13 +309,33 @@ const realm1Lessons: Lesson[] = [
     ],
     requirements: [
       { label: 'The .upper() method is used', kind: 'pattern', value: '\\.\\s*upper\\s*\\(' },
-      { label: 'NOVA is printed', kind: 'output', value: 'NOVA' },
-      { label: 'The source scroll stays lowercase', kind: 'forbid', value: 'hero\\s*=\\s*["\']NOVA["\']' },
+      { label: 'The uppercase copy is printed', kind: 'output', value: 'NOVA' },
+      { label: 'The source text is never typed in caps', kind: 'forbid', value: '["\']NOVA["\']' },
     ],
-    hint: 'Strings can transform themselves. Try print(hero.upper()).',
+    hint: 'Strings can transform themselves. Read the word, then print the copy the method hands back.',
     xp: 55,
     coins: 25,
-    starLines: 4,
+    starLines: 3,
+    pythonic: '\\.\\s*upper\\s*\\(',
+    exerciseType: 'code',
+    tieredHints: {
+      concept:
+        'Methods are functions attached to objects. Calling .upper() on a string returns a new string with every letter converted to uppercase.',
+      approach:
+        'Catch the word from the console, then show the uppercase copy the method returns instead of the original.',
+      skeleton: `hero = input()
+print(hero....())
+`,
+    },
+    predictQuestion: {
+      id: 'pq-r1-3',
+      focus: 'mutation',
+      question: 'What is printed after calling .upper() without reassigning?',
+      codeSnippet: 'msg = "hello"\nmsg.upper()\nprint(msg)',
+      options: ['hello', 'HELLO', 'None', 'Error'],
+      answer: 'hello',
+      explanation: 'Strings in Python are immutable. msg.upper() returns a new string but does NOT alter msg unless reassigned.',
+    },
   },
   {
     id: 'r1-4',
@@ -240,28 +348,57 @@ const realm1Lessons: Lesson[] = [
     difficulty: 2,
     minutes: 5,
     prompt:
-      'Store "Nova" in name and 7 in level, then print "Pilot Nova is level 7" using an f-string. Example: stdout -> Pilot Nova is level 7',
+      'Read a name, then a level, from the console. Print "Pilot <name> is level <level>" with one f-string. Example: input "Nova", "7" -> stdout Pilot Nova is level 7',
     statement: 'An f-string embeds variables directly inside string quotes using curly braces.',
     example: {
       call: 'print(f"Pilot {name} is level {level}")',
       result: 'Pilot Nova is level 7',
     },
-    task: 'Create name = "Nova" and level = 7, then print one f-string that puts {name} and {level} inside the text. No function needed this time.',
+    task:
+      'Read name, then level, then print one f-string that places {name} and {level} inside the tag. Both values change between runs.',
     toybox: [
       'An f-string is a magic name tag.',
       'Put an f before the quotes, then drop variables inside curly braces and they appear on the tag.',
     ],
     underHood: [
-      'f-strings are compiled into bytecode that evaluates each {expression} and joins it with surrounding constants. They are not a runtime format() call.',
+      'f-strings compile into bytecode that evaluates each {expression} and joins it with the surrounding constants. They are not a runtime format() call.',
       'The FORMAT_VALUE opcode calls __format__ on each object. Debug syntax f"{value=}" even emits the literal name and equals sign at compile time.',
-      'They are fast because parsing happened once at compile time. Prefer them over repeated string concatenation, which allocates intermediate strings.',
+      'Parsing happens once, at compile time. Prefer f-strings over repeated concatenation, which allocates intermediate strings.',
     ],
-    starter:
-      'name = "Nova"\nlevel = 7\n# Add f before the quote, then use {name} and {level} in the text.\nprint("Pilot ... is level ...")\n',
-    solution:
-      'name = "Nova"\nlevel = 7\nprint(f"Pilot {name} is level {level}")',
+    starter: `name = input()
+level = input()
+# Add f before the quote, then use {name} and {level} in the text.
+print("Pilot ... is level ...")
+`,
+    solution: `name = input()
+level = input()
+print(f"Pilot {name} is level {level}")
+`,
     expectedOutput: 'Pilot Nova is level 7',
-
+    stdin: ['Nova', '7'],
+    tests: [
+      {
+        id: 't1',
+        description: 'Nova at level 7',
+        stdin: ['Nova', '7'],
+        expectedOutput: 'Pilot Nova is level 7',
+        hidden: false,
+      },
+      {
+        id: 't2',
+        description: 'A different pilot and level',
+        stdin: ['Aria', '12'],
+        expectedOutput: 'Pilot Aria is level 12',
+        hidden: true,
+      },
+      {
+        id: 't3',
+        description: 'The tag follows the incoming values',
+        stdin: ['Pixel', '3'],
+        expectedOutput: 'Pilot Pixel is level 3',
+        hidden: true,
+      },
+    ],
     goals: [
       {
         id: 'g1',
@@ -287,17 +424,21 @@ const realm1Lessons: Lesson[] = [
       { label: 'Both variables are interpolated', kind: 'pattern', value: '\\{\\s*name\\s*\\}.*\\{\\s*level\\s*\\}' },
       { label: 'The full tag is printed', kind: 'output', value: 'Pilot Nova is level 7' },
     ],
-    hint: 'Inside the f-string, {name} and {level} are replaced with their values.',
+    hint: 'Read both values, then let the f-string fill in {name} and {level}. The tag must follow whatever arrives.',
     xp: 65,
     coins: 30,
-    starLines: 5,
+    starLines: 4,
     pythonic: 'f["\']',
     exerciseType: 'code',
     tieredHints: {
-      concept: 'f-strings allow embedding Python expressions directly inside string literals by prefixing quotes with "f" and placing variables in {}.',
-      approach: 'Store name and level, then print one f-string that places {name} and {level} inside the text.',
-      skeleton: 'name = "Nova"\nlevel = 7\nprint(f"Pilot {...} is level {...}")',
-      solution: 'name = "Nova"\nlevel = 7\nprint(f"Pilot {name} is level {level}")',
+      concept:
+        'An f-string evaluates the names inside curly braces at runtime and joins them with the surrounding text into one new string.',
+      approach:
+        'Catch the name, then the level, and build the whole tag with a single f-string so the console values slot into place.',
+      skeleton: `name = input()
+level = input()
+print(f"Pilot {...} is level {...}")
+`,
     },
     predictQuestion: {
       id: 'pq-r1-4',
@@ -401,7 +542,8 @@ const realm1Lessons: Lesson[] = [
     difficulty: 2,
     minutes: 5,
     prompt: 'Prompt for a name using input("Pilot name: ") and print the formatted welcome message "Welcome, <name>!". Example: input "Nova" -> stdout "Welcome, Nova!".',
-    statement: 'The input() function pauses execution and reads a line from standard input as text.',
+    statement:
+      'The input() function pauses execution and reads a line from standard input as text. Earlier lessons read a bare line; the argument you pass here is a prompt printed before it waits.',
     example: {
       call: 'input("Pilot name: ")',
       result: '"Welcome, Nova!"',
