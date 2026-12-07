@@ -2471,3 +2471,15 @@
   align-self: flex-start;
   margin-top: 2px;
 }
+
+/* Suspense placeholder while a lazy panel chunk loads */
+.pane-loading {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  padding: 32px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}

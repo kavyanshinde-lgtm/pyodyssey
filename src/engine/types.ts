@@ -91,6 +91,7 @@ export type AstConstructType =
   | 'yield'
   | 'with'
   | 'nonlocal'
+  | 'annotation'
   | (string & {});
 
 export interface ConstructCheck {
