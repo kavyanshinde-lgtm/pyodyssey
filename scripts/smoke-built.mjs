@@ -3,7 +3,7 @@ import { finish, openQaPage, runTests, waitForReady } from './qa-helpers.mjs';
 
 const qa = await openQaPage();
 const { page, context } = qa;
-const solution = 'def say_hello(target: str = "PyOdyssey") -> str:\n    return f"Hello, {target}!"\n\nprint("Hello, PyOdyssey!")';
+const solution = 'line = input()\nprint(line)';
 await runTests(page, solution);
 assert.equal(await page.getByTestId('solved-badge').innerText(), 'Solved');
 console.log('SMOKE ONLINE PASS');
