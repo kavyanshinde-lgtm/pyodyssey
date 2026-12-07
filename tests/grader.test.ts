@@ -30,101 +30,82 @@ describe('behavioral grader test suite (Phase 1)', () => {
   // 1. r1-1: The Megaphone (stdout exact matching)
   describe('r1-1: The Megaphone', () => {
     it('(a) reference solution passes all tests', async () => {
-      const res = await runGrade(
-        'def say_hello(target: str = "PyOdyssey") -> str:\n    return f"Hello, {target}!"\n\nprint("Hello, PyOdyssey!")',
-        'r1-1',
-      );
+      const res = await runGrade('print("Hello, PyOdyssey!")', 'r1-1');
       expect(res.ok).toBe(true);
       expect(res.testResults.every((t) => t.passed)).toBe(true);
     });
 
-    it('(b1) alternative 1 with variable passes', async () => {
-      const res = await runGrade(
-        'def say_hello(target):\n    msg = "Hello, " + target + "!"\n    return msg\nprint(say_hello("PyOdyssey"))',
-        'r1-1',
-      );
+    it('(b1) alternative 1 through a variable passes', async () => {
+      const res = await runGrade('msg = "Hello, " + "PyOdyssey!"\nprint(msg)', 'r1-1');
       expect(res.ok).toBe(true);
     });
 
-    it('(b2) alternative 2 with format passes', async () => {
-      const res = await runGrade(
-        'def say_hello(target):\n    return "Hello, {}!".format(target)\nprint(say_hello("PyOdyssey"))',
-        'r1-1',
-      );
+    it('(b2) alternative 2 through format passes', async () => {
+      const res = await runGrade('print("Hello, {}!".format("PyOdyssey"))', 'r1-1');
       expect(res.ok).toBe(true);
     });
 
     it('(c1) wrong 1: missing comma fails', async () => {
-      const res = await runGrade(
-        'def say_hello(target):\n    return f"Hello {target}!"\nprint("Hello, PyOdyssey!")',
-        'r1-1',
-      );
+      const res = await runGrade('print("Hello PyOdyssey!")', 'r1-1');
       expect(res.ok).toBe(false);
     });
 
     it('(c2) wrong 2: wrong capitalization fails', async () => {
-      const res = await runGrade(
-        'def say_hello(target):\n    return f"hello, {target}!"\nprint("Hello, PyOdyssey!")',
-        'r1-1',
-      );
+      const res = await runGrade('print("hello, PyOdyssey!")', 'r1-1');
       expect(res.ok).toBe(false);
     });
 
     it('(c3) wrong 3: trailing junk fails (rejects substring bug)', async () => {
-      const res = await runGrade(
-        'def say_hello(target):\n    return f"Hello, {target}! Extra"\nprint("Hello, PyOdyssey!")',
-        'r1-1',
-      );
+      const res = await runGrade('print("Hello, PyOdyssey! Extra")', 'r1-1');
       expect(res.ok).toBe(false);
     });
   });
 
-  // 2. r1-4: Magic Name Tag (f-string construct check)
+  // 2. r1-4: Magic Name Tag (stdout exact matching)
   describe('r1-4: Magic Name Tag', () => {
     it('(a) reference solution passes all tests', async () => {
       const res = await runGrade(
-        'def format_profile(name, level):\n    return f"Pilot {name} is level {level}"',
+        'name = "Nova"\nlevel = 7\nprint(f"Pilot {name} is level {level}")',
         'r1-4',
       );
       expect(res.ok).toBe(true);
     });
 
-    it('(b1) alternative 1 with intermediate title passes', async () => {
+    it('(b1) alternative 1 with concatenation passes', async () => {
       const res = await runGrade(
-        'def format_profile(name: str, level: int) -> str:\n    title = f"Pilot {name}"\n    return f"{title} is level {level}"',
+        'name = "Nova"\nlevel = 7\nprint("Pilot " + name + " is level " + str(level))',
         'r1-4',
       );
       expect(res.ok).toBe(true);
     });
 
-    it('(b2) alternative 2 with type casts passes', async () => {
+    it('(b2) alternative 2 through format passes', async () => {
       const res = await runGrade(
-        'def format_profile(name, level):\n    return f"Pilot {str(name)} is level {int(level)}"',
+        'name = "Nova"\nlevel = 7\nprint("Pilot {} is level {}".format(name, level))',
         'r1-4',
       );
       expect(res.ok).toBe(true);
     });
 
-    it('(c1) wrong 1: missing f-string construct check fails', async () => {
+    it('(c1) wrong 1: missing "Pilot" word fails', async () => {
       const res = await runGrade(
-        'def format_profile(name, level):\n    return "Pilot %s is level %s" % (name, level)',
-        'r1-4',
-      );
-      expect(res.ok).toBe(false);
-      expect(res.constructResults.some((c) => !c.passed)).toBe(true);
-    });
-
-    it('(c2) wrong 2: hardcoded return fails hidden tests', async () => {
-      const res = await runGrade(
-        'def format_profile(name, level):\n    return "Pilot Nova is level 7"',
+        'name = "Nova"\nlevel = 7\nprint(f"{name} is level {level}")',
         'r1-4',
       );
       expect(res.ok).toBe(false);
     });
 
-    it('(c3) wrong 3: missing "Pilot" word fails', async () => {
+    it('(c2) wrong 2: wrong wording fails', async () => {
       const res = await runGrade(
-        'def format_profile(name, level):\n    return f"{name} is level {level}"',
+        'name = "Nova"\nlevel = 7\nprint(f"Pilot {name} is rank {level}")',
+        'r1-4',
+      );
+      expect(res.ok).toBe(false);
+    });
+
+    it('(c3) wrong 3: wrong level fails', async () => {
+      const res = await runGrade(
+        'name = "Nova"\nlevel = 8\nprint(f"Pilot {name} is level {level}")',
         'r1-4',
       );
       expect(res.ok).toBe(false);

@@ -19,49 +19,76 @@
   font-size: 13px;
   line-height: 1.6;
   white-space: pre-wrap;
+  word-break: break-word;
   color: var(--text);
   overflow-y: auto;
   height: 100%;
 }
 
+.terminal-empty {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
 .terminal-error-block {
-  margin: 8px 16px;
-  padding: 10px 14px;
+  margin: 4px 0;
+  padding: 12px 14px;
   background: var(--fail-bg);
   border: 1px solid var(--fail-border);
-  border-radius: 6px;
+  border-radius: var(--radius-btn);
   color: var(--text);
+  font-family: var(--font-body);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .terminal-error-block strong {
   color: var(--fail);
 }
 
-/* Variables View */
+.terminal-error-hint {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* Variables Table */
+.variables-table-wrap {
+  overflow-x: auto;
+}
+
 .variables-table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .variables-table th,
 .variables-table td {
   padding: 8px 12px;
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
 
 .variables-table th {
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   background: var(--surface-high);
 }
 
 .variables-table td.var-name {
-  color: #7DD3FC;
+  color: var(--syn-function);
+  font-weight: 500;
+}
+
+.variables-table td.var-type {
+  color: var(--text-muted);
 }
 
 .variables-table td.var-val {

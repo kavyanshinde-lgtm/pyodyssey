@@ -1,75 +1,176 @@
 /* ==========================================================================
    PyOdyssey Design Tokens
-   Minimalist, rich, true black with restrained orange hairline accents.
+   Minimal obsidian workspace: one neutral ramp, one orange accent, flat surfaces.
    ========================================================================== */
 
 :root {
-  /* Dark theme (default) */
-  --bg: #000000;
-  --surface: #0C0C0C;
-  --surface-high: #161616;
-  --line: #3A2412;
-  --accent: #FF7A1A;
-  --text: #F4F1EC;
-  --text-muted: #A8A29E;
-  --text-faint: #8A8A8A;
-  --spark: #FFC24B;
-  --pass: #6EE7B7;
-  --fail: #FF6B8B;
-  --fail-bg: #1F0D14;
-  --fail-border: #6B1F3A;
+  color-scheme: dark;
 
-  /* Typography */
+  /* Neutral Surfaces (no tint, no gradients) */
+  --bg: #0a0a0b;
+  --bg-deep: #070708;
+  --surface: #0f0f11;
+  --surface-high: #151517;
+  --surface-hover: #1c1c1f;
+  --surface-grad: var(--surface);
+  --editor-bg: #0b0b0d;
+
+  /* Hairline Structure */
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --highlight-top: rgba(255, 255, 255, 0.04);
+  --line: #222226;
+  --line-hot: #3a3a40;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* Single Accent */
+  --accent: #ff7a18;
+  --accent-grad: var(--accent);
+  --accent-ink: #0a0a0b;
+  --accent-soft: rgba(255, 122, 24, 0.10);
+  --accent-glow: rgba(255, 122, 24, 0.18);
+
+  /* Typography Ink Hierarchy */
+  --text: #ededee;
+  --text-muted: #8b8b91;
+  --text-faint: #7c7c85;
+
+  /* State Colours — used only to report state, never to decorate */
+  --spark: var(--accent);
+  --pass: #56b98a;
+  --pass-bg: rgba(86, 185, 138, 0.10);
+  --pass-border: rgba(86, 185, 138, 0.24);
+  --fail: #e26d6d;
+  --fail-bg: rgba(226, 109, 109, 0.09);
+  --fail-border: rgba(226, 109, 109, 0.24);
+  --info: #8b8b91;
+
+  /* Typography Families */
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-body: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Spacing & Layout */
+  /* Spacing, Radii & Motion */
   --header-h: 52px;
   --radius-panel: 12px;
-  --radius-btn: 8px;
+  --radius-card: 8px;
+  --radius-btn: 7px;
+  --radius-sm: 5px;
   --radius-pill: 999px;
   --gutter-w: 52px;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Code Syntax Highlighting */
-  --syn-keyword: #FF8A3D;
-  --syn-function: #7DD3FC;
-  --syn-string: #A7F3D0;
-  --syn-number: #FDE68A;
-  --syn-comment: var(--text-faint);
-  --syn-operator: #E7E5E4;
+  /* Syntax Highlighting — three hues, low saturation */
+  --syn-plain: #dcdde0;
+  --syn-keyword: #ff8c42;
+  --syn-function: #c8ccd4;
+  --syn-string: #8fbf9f;
+  --syn-number: #d9b380;
+  --syn-comment: #61616a;
+  --syn-operator: #b9bac0;
+
+  /* Component Bridges */
+  --panel: var(--surface);
+  --panel-2: var(--surface-high);
+  --panel-3: var(--surface-hover);
+  --muted: var(--text-muted);
+  --yellow: var(--accent);
+  --green: var(--pass);
+  --cyan: var(--info);
+  --pink: var(--fail);
+  --violet: var(--accent);
+  --mono: var(--font-mono);
+  --ui: var(--font-body);
+  --display: var(--font-display);
+  --radius: var(--radius-panel);
+  --ease-pop: var(--ease-enter);
 }
 
 [data-theme='light'] {
-  --bg: #FAF7F2;
-  --surface: #FFFFFF;
-  --surface-high: #F1ECE4;
-  --line: #E6D9CB;
-  --accent: #D9540A;
-  --text: #1A1612;
-  --text-muted: #5E564E;
-  --text-faint: #78716C;
-  --spark: #B77A00;
-  --pass: #0F8A5F;
-  --fail: #C73458;
-  --fail-bg: #FFF1F4;
-  --fail-border: #F4C0CD;
+  color-scheme: light;
+
+  --bg: #f6f5f3;
+  --bg-deep: #eeedea;
+  --surface: #ffffff;
+  --surface-high: #f4f3f0;
+  --surface-hover: #eae9e5;
+  --surface-grad: var(--surface);
+  --editor-bg: #fbfaf8;
+
+  --border: rgba(20, 20, 22, 0.09);
+  --border-strong: rgba(20, 20, 22, 0.16);
+  --highlight-top: rgba(255, 255, 255, 0.8);
+  --line: #e2e1dd;
+  --line-hot: #c9c7c1;
+  --shadow-card: 0 1px 2px rgba(20, 20, 22, 0.06);
+
+  --accent: #d1500a;
+  --accent-grad: var(--accent);
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(209, 80, 10, 0.09);
+  --accent-glow: rgba(209, 80, 10, 0.16);
+
+  --text: #141416;
+  --text-muted: #5f5e5b;
+  --text-faint: #6f6e6a;
+
+  --spark: var(--accent);
+  --pass: #17795a;
+  --pass-bg: rgba(23, 121, 90, 0.09);
+  --pass-border: rgba(23, 121, 90, 0.22);
+  --fail: #b3314c;
+  --fail-bg: rgba(179, 49, 76, 0.07);
+  --fail-border: rgba(179, 49, 76, 0.22);
+  --info: #63625f;
+
+  --syn-plain: #1b1b1e;
+  --syn-keyword: #c2410c;
+  --syn-function: #33343a;
+  --syn-string: #1e7a4f;
+  --syn-number: #8a5a1f;
+  --syn-comment: #8b8a86;
+  --syn-operator: #44444a;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --bg: #FAF7F2;
-    --surface: #FFFFFF;
-    --surface-high: #F1ECE4;
-    --line: #E6D9CB;
-    --accent: #D9540A;
-    --text: #1A1612;
-    --text-muted: #5E564E;
-    --text-faint: #78716C;
-    --spark: #B77A00;
-    --pass: #0F8A5F;
-    --fail: #C73458;
-    --fail-bg: #FFF1F4;
-    --fail-border: #F4C0CD;
+    color-scheme: light;
+    --bg: #f6f5f3;
+    --bg-deep: #eeedea;
+    --surface: #ffffff;
+    --surface-high: #f4f3f0;
+    --surface-hover: #eae9e5;
+    --surface-grad: var(--surface);
+    --editor-bg: #fbfaf8;
+    --border: rgba(20, 20, 22, 0.09);
+    --border-strong: rgba(20, 20, 22, 0.16);
+    --highlight-top: rgba(255, 255, 255, 0.8);
+    --line: #e2e1dd;
+    --line-hot: #c9c7c1;
+    --shadow-card: 0 1px 2px rgba(20, 20, 22, 0.06);
+    --accent: #d1500a;
+    --accent-grad: var(--accent);
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(209, 80, 10, 0.09);
+    --accent-glow: rgba(209, 80, 10, 0.16);
+    --text: #141416;
+    --text-muted: #5f5e5b;
+    --text-faint: #6f6e6a;
+    --spark: var(--accent);
+    --pass: #17795a;
+    --pass-bg: rgba(23, 121, 90, 0.09);
+    --pass-border: rgba(23, 121, 90, 0.22);
+    --fail: #b3314c;
+    --fail-bg: rgba(179, 49, 76, 0.07);
+    --fail-border: rgba(179, 49, 76, 0.22);
+    --info: #63625f;
+    --syn-plain: #1b1b1e;
+    --syn-keyword: #c2410c;
+    --syn-function: #33343a;
+    --syn-string: #1e7a4f;
+    --syn-number: #8a5a1f;
+    --syn-comment: #8b8a86;
+    --syn-operator: #44444a;
   }
 }

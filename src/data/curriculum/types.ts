@@ -1,7 +1,7 @@
 import type { ConstructCheck, TestCase, AstConstructType } from '../../engine/types';
 export type { ConstructCheck, TestCase, AstConstructType };
 
-export type RealmId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type RealmId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export type RealmKey =
   | 'toybox'
@@ -11,7 +11,8 @@ export type RealmKey =
   | 'functions'
   | 'sorcery'
   | 'oop'
-  | 'sanctum';
+  | 'sanctum'
+  | 'stdlib';
 
 export type SceneKind =
   | 'primitives'
@@ -78,7 +79,6 @@ export interface TrialRound {
   goals: MicroGoal[];
   requirements: Requirement[];
   hint: string;
-  xray: string;
   stdin?: string[];
   scene: SceneKind;
   starLines: number;
@@ -124,7 +124,6 @@ export interface Lesson {
   goals: MicroGoal[];
   requirements: Requirement[];
   hint: string;
-  xray: string;
   xp: number;
   coins?: number;
   starLines: number;

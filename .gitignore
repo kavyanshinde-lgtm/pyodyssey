@@ -8,3 +8,9 @@ build.log
 test.log
 .DS_Store
 Thumbs.db
+openrouterapi.txt
+angelapi.txt
+.env*
+*.key
+*.zip
+.agents/

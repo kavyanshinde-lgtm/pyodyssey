@@ -147,8 +147,9 @@ export function SaveModal({ save, onClose, onImport, onReset }: SaveModalProps) 
             className="save-code import-code"
             value={importText}
             onChange={(event) => setImportText(event.target.value)}
-            placeholder="Paste PYODYSSEY-4:... here"
+            placeholder="Paste PYODYSSEY-4:… here"
             aria-label="Import save code"
+            spellCheck={false}
           />
           <input
             ref={fileRef}

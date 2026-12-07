@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
-import { TOTAL_LESSONS } from '../data/curriculum';
+import { TOTAL_LESSONS, rankForXp } from '../data/curriculum';
 import type { SaveData } from '../storage/save';
 import type { ThemeId } from '../data/shop';
 import type { BrainMode } from './CurriculumPanel';
-import { Icon } from './Icons';
+import { Icon, type IconName } from './Icons';
 
 interface TopBarProps {
   save: SaveData;
@@ -11,6 +11,8 @@ interface TopBarProps {
   completed: number;
   dueCount?: number;
   brainMode?: BrainMode;
+  stageOpen?: boolean;
+  onToggleStage?: () => void;
   onBrainMode?: (mode: BrainMode) => void;
   onMode: (mode: 'lesson' | 'sandbox' | 'review') => void;
   onOpenSave: () => void;
@@ -26,6 +28,8 @@ export function TopBar({
   completed,
   dueCount = 0,
   brainMode = 'toybox',
+  stageOpen = true,
+  onToggleStage,
   onBrainMode,
   onMode,
   onOpenSave,
@@ -58,6 +62,10 @@ export function TopBar({
     };
   }, [menuOpen]);
 
+  const progressPct = Math.round((completed / TOTAL_LESSONS) * 100);
+  const isLight = save.theme === 'light';
+  const rank = rankForXp(save.xp);
+
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -71,43 +79,118 @@ export function TopBar({
           title="Toggle curriculum"
         >
           <Icon name="menu" size={14} />
-          <span>Curriculum</span>
+          <span className="curriculum-btn-label">Curriculum</span>
         </button>
 
-        <span className="topbar-brand">
-          PyOdyssey
+        <span className="topbar-divider" aria-hidden="true" />
+
+        <span className="topbar-brand" translate="no">
+          <span className="brand-mark" aria-hidden="true">
+            <Icon name="odyssey" size={15} />
+          </span>
+          <span className="topbar-brand-name">PyOdyssey</span>
         </span>
+
+        <nav className="mode-switcher" aria-label="Workspace mode">
+          <button
+            type="button"
+            className={`mode-tab ${mode === 'lesson' ? 'active' : ''}`}
+            onClick={() => onMode('lesson')}
+          >
+            Learn
+          </button>
+          <button
+            type="button"
+            className={`mode-tab ${mode === 'review' ? 'active' : ''}`}
+            onClick={() => onMode('review')}
+          >
+            <span>Review</span>
+            {dueCount > 0 ? <span className="mode-tab-badge">{dueCount}</span> : null}
+          </button>
+          <button
+            type="button"
+            className={`mode-tab ${mode === 'sandbox' ? 'active' : ''}`}
+            onClick={() => onMode('sandbox')}
+          >
+            Sandbox
+          </button>
+        </nav>
       </div>
 
       <div className="topbar-right">
-        {/* Progress bar (160px x 4px) and plain text */}
-        <div className="topbar-progress-wrap" title={`${completed} of ${TOTAL_LESSONS} lessons completed`}>
-          <div className="topbar-progress-bar">
-            <div
-              className="topbar-progress-fill"
-              style={{ width: `${Math.round((completed / TOTAL_LESSONS) * 100)}%` }}
-            />
+        <div
+          className="topbar-xp-chip"
+          title={
+            rank.next
+              ? `${rank.name} · ${rank.toNext} XP to ${rank.next.name}`
+              : `${rank.name} · Max rank`
+          }
+        >
+          <span className="topbar-xp-badge" aria-hidden="true">
+            <Icon name={(rank.icon as IconName) || 'bolt'} size={13} />
+          </span>
+          <div className="topbar-xp-meta">
+            <span className="topbar-xp-text">
+              <span className="topbar-xp-rank">{rank.name}</span> · {save.xp.toLocaleString()} XP
+            </span>
+            <div className="topbar-xp-track" aria-hidden="true">
+              <div className="topbar-xp-fill" style={{ width: `${Math.round(rank.progress * 100)}%` }} />
+            </div>
           </div>
+        </div>
+
+        <div className="topbar-progress-wrap" title={`${completed} of ${TOTAL_LESSONS} lessons completed (${progressPct}%)`}>
           <span className="topbar-progress-label">
-            {completed} of {TOTAL_LESSONS} done
+            {completed}/{TOTAL_LESSONS}
           </span>
         </div>
 
-        {/* Amber streak dot + text */}
-        <div className="topbar-streak" title="Daily streak">
-          <span className="streak-dot" />
-          <span>{save.streak} day streak</span>
+        <div className="topbar-streak" title={`${save.streak} day streak`}>
+          <span className="streak-dot" aria-hidden="true" />
+          <span>{save.streak}d</span>
         </div>
 
-        {/* Quiet offline ready indicator */}
         {offlineReady ? (
           <div className="topbar-offline-pill" title="PyOdyssey is cached and ready to use offline">
-            <span className="offline-dot" />
-            <span>Ready offline</span>
+            <span className="offline-dot" aria-hidden="true" />
+            <span>Offline ready</span>
           </div>
         ) : null}
 
-        {/* Quiet "More" menu dropdown */}
+        {mode !== 'review' && onToggleStage ? (
+          <button
+            type="button"
+            className="btn-icon topbar-stage-toggle"
+            onClick={onToggleStage}
+            aria-label={stageOpen ? 'Hide live machine stage' : 'Show live machine stage'}
+            title={stageOpen ? 'Hide live machine stage' : 'Show live machine stage'}
+          >
+            <Icon name="layers" size={15} />
+          </button>
+        ) : null}
+
+        {onSelectTheme ? (
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={() => onSelectTheme(isLight ? 'dark' : 'light')}
+            aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+          >
+            <Icon name={isLight ? 'moon' : 'sun'} size={15} />
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          className="btn-icon"
+          onClick={onOpenSave}
+          aria-label="Open save terminal"
+          title="Save & export progress"
+        >
+          <Icon name="save" size={15} />
+        </button>
+
         <div ref={menuRef} className="more-menu-container">
           <button
             type="button"
@@ -116,12 +199,12 @@ export function TopBar({
             aria-label="More options"
             aria-expanded={menuOpen}
           >
-            <span>More ▾</span>
+            <span>More</span>
+            <Icon name="chevron-down" size={13} />
           </button>
 
           {menuOpen ? (
             <div className="menu-dropdown" role="menu">
-              {/* Explanation depth: Simple / Detailed */}
               {onBrainMode && (
                 <button
                   type="button"
@@ -132,13 +215,11 @@ export function TopBar({
                     onBrainMode(brainMode === 'toybox' ? 'hood' : 'toybox');
                   }}
                 >
-                  <span>
-                    Explanation depth: {brainMode === 'toybox' ? 'Simple' : 'Detailed'}
-                  </span>
+                  <span>Explanation depth</span>
+                  <span className="menu-item-meta">{brainMode === 'toybox' ? 'Simple' : 'Detailed'}</span>
                 </button>
               )}
 
-              {/* Mode switch: Campaign, Review, Sandbox */}
               <button
                 type="button"
                 className="menu-item"
@@ -149,9 +230,8 @@ export function TopBar({
                   onMode(mode === 'lesson' ? 'review' : 'lesson');
                 }}
               >
-                <span>
-                  {mode === 'review' ? 'Return to campaign' : `Review due (${dueCount})`}
-                </span>
+                <span>{mode === 'review' ? 'Return to campaign' : 'Review deck'}</span>
+                {mode !== 'review' ? <span className="menu-item-meta">{dueCount} due</span> : null}
               </button>
 
               <button
@@ -164,14 +244,11 @@ export function TopBar({
                   onMode(mode === 'sandbox' ? 'lesson' : 'sandbox');
                 }}
               >
-                <span>
-                  {mode === 'sandbox' ? 'Return to campaign' : 'Sandbox playground'}
-                </span>
+                <span>{mode === 'sandbox' ? 'Return to campaign' : 'Sandbox playground'}</span>
               </button>
 
               <div className="menu-divider" />
 
-              {/* Save & Export */}
               <button
                 type="button"
                 className="menu-item"
@@ -185,7 +262,6 @@ export function TopBar({
                 <span>Save and export</span>
               </button>
 
-              {/* Sound */}
               <button
                 type="button"
                 className="menu-item"
@@ -195,10 +271,10 @@ export function TopBar({
                   onToggleSound();
                 }}
               >
-                <span>{save.muted ? 'Unmute sound' : 'Mute sound'}</span>
+                <span>Sound effects</span>
+                <span className="menu-item-meta">{save.muted ? 'Off' : 'On'}</span>
               </button>
 
-              {/* Theme toggle */}
               {onSelectTheme ? (
                 <>
                   <div className="menu-divider" />
@@ -208,10 +284,10 @@ export function TopBar({
                     role="menuitem"
                     onClick={() => {
                       setMenuOpen(false);
-                      onSelectTheme(save.theme === 'light' ? 'dark' : 'light');
+                      onSelectTheme(isLight ? 'dark' : 'light');
                     }}
                   >
-                    <span>{save.theme === 'light' ? 'Dark theme' : 'Light theme'}</span>
+                    <span>{isLight ? 'Dark theme' : 'Light theme'}</span>
                   </button>
                 </>
               ) : null}

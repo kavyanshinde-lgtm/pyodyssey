@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 // Fix for Windows esbuild temp file sharing / lockup permissions
 const localTmp = path.resolve('.tmp');
@@ -40,6 +41,11 @@ function serviceWorkerAssetsPlugin() {
       ];
 
       let swContent = fs.readFileSync(swPath, 'utf8');
+      const buildHash = crypto.createHash('sha256').update(precache.join(',')).digest('hex').slice(0, 10);
+      swContent = swContent.replace(
+        /const CACHE_NAME = ['"][^'"]+['"];/,
+        `const CACHE_NAME = 'pyodyssey-${buildHash}';`
+      );
       swContent = swContent.replace(
         /const PRECACHE_ASSETS = \[[\s\S]*?\];/,
         `const PRECACHE_ASSETS = ${JSON.stringify(precache, null, 2)};`

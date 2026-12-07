@@ -10,7 +10,7 @@ import type { Lesson } from '../data/curriculum';
 import type { SerializedValue, TraceFrame } from '../engine/types';
 import type { CodeSignals } from '../engine/linter';
 import { audio } from '../audio/synth';
-import { Icon } from './Icons';
+import { Icon, type IconName } from './Icons';
 
 export type PlaybackState = 'idle' | 'running' | 'playing' | 'paused' | 'error' | 'success';
 
@@ -870,7 +870,9 @@ function CrystalPreview({
         <span className="portal-ring ring-b" />
         <span className="portal-ring ring-c" />
         <span className="portal-core">
-          <span className="portal-icon">{running ? '◌' : lesson.icon}</span>
+          <span className="portal-icon">
+            <Icon name={running ? 'refresh' : ((lesson.icon as IconName) || 'code')} size={34} />
+          </span>
         </span>
         <span className="portal-orbit orbit-a">RUN</span>
         <span className="portal-orbit orbit-b">STEP</span>
@@ -881,7 +883,7 @@ function CrystalPreview({
       </div>
       <div className="preview-copy">
         <span className="preview-kicker">{running ? 'COMPILING BYTECODE' : 'STAGE AWAITING CODE'}</span>
-        <h3>{running ? 'Waking the machine...' : lesson.title}</h3>
+        <h3>{running ? 'Waking the machine…' : lesson.title}</h3>
         <p>
           {running
             ? 'The WebAssembly Python core is executing your spell. The stage will animate every line.'

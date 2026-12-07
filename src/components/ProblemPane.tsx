@@ -1,14 +1,20 @@
 import { useState, useEffect } from 'react';
 import type { Lesson } from '../data/curriculum';
-import type { ValidationReport } from '../engine/linter';
+import type { GoalResult, ValidationReport } from '../engine/linter';
 import { normalizeOutput } from '../engine/linter';
-import { Icon } from './Icons';
+import { Icon, type IconName } from './Icons';
+import type { BrainMode } from './CurriculumPanel';
 
 interface ProblemPaneProps {
   lesson: Lesson;
+  realmName?: string;
+  goals?: GoalResult[];
   stats: { bestStars: number; attempts: number };
   scratchMode?: boolean;
   hintsUsed?: number;
+  brainMode?: BrainMode;
+  phase?: 'study' | 'build';
+  onPhaseChange?: (phase: 'study' | 'build') => void;
   report: ValidationReport | null;
   onRecordHint?: (tier: number) => void;
   onMarkStudy?: () => void;
@@ -47,7 +53,6 @@ function getExample(lesson: Lesson): ExampleData | null {
     return lesson.example;
   }
 
-  // Derive function name from entrypoint or starter / solution signature
   const fnName =
     lesson.entrypoint ||
     /def\s+([A-Za-z0-9_]+)\s*\(/.exec(lesson.starter || lesson.solution || '')?.[1] ||
@@ -63,12 +68,11 @@ function getExample(lesson: Lesson): ExampleData | null {
       firstTest?.expected !== undefined
         ? JSON.stringify(firstTest.expected)
         : firstTest?.expectedOutput
-        ? JSON.stringify(firstTest.expectedOutput)
-        : JSON.stringify(lesson.expectedOutput);
+          ? JSON.stringify(firstTest.expectedOutput)
+          : JSON.stringify(lesson.expectedOutput);
     return { call, result: rawResult };
   }
 
-  // If no function name, extract from prompt "Example: ... -> ..." or tests
   const promptMatch = /(?:Examples?:\s*)([^\n->]+)\s*->\s*([^\n.]+)/i.exec(lesson.prompt || '');
   if (promptMatch) {
     return {
@@ -115,35 +119,47 @@ function getStatementAndTask(lesson: Lesson): { statement: string; task: string 
 
 export function ProblemPane({
   lesson,
+  realmName = 'Campaign',
+  goals = [],
   stats,
   scratchMode = false,
+  brainMode = 'toybox',
+  phase = 'build',
   report,
   onRecordHint,
   onMarkStudy,
+  onPhaseChange,
 }: ProblemPaneProps) {
   const [revealedTier, setRevealedTier] = useState<number>(() => getSessionHintTier(lesson.id));
   const [showPredict, setShowPredict] = useState(false);
   const [predictAnswer, setPredictAnswer] = useState('');
   const [predictFeedback, setPredictFeedback] = useState<'idle' | 'wrong' | 'right'>('idle');
+  const [hoodOpen, setHoodOpen] = useState<boolean>(brainMode === 'hood');
 
   useEffect(() => {
     setRevealedTier(getSessionHintTier(lesson.id));
     setShowPredict(false);
     setPredictAnswer('');
     setPredictFeedback('idle');
-  }, [lesson.id]);
+    setHoodOpen(brainMode === 'hood');
+  }, [lesson.id, brainMode]);
 
   const pq = lesson.predictQuestion;
   const isSolved = (stats.bestStars ?? 0) > 0 || (report?.passed ?? false);
 
   const hints = [
-    lesson.tieredHints?.concept ?? lesson.toybox?.[0] ?? '',
-    lesson.tieredHints?.approach ?? lesson.hint ?? '',
-    lesson.tieredHints?.skeleton ?? lesson.starter ?? '',
-  ].filter(Boolean);
+    { label: 'Concept', text: lesson.tieredHints?.concept ?? lesson.toybox?.[0] ?? '', isCode: false },
+    { label: 'Approach', text: lesson.tieredHints?.approach ?? lesson.hint ?? '', isCode: false },
+    {
+      label: 'Starter skeleton',
+      text: lesson.tieredHints?.skeleton ?? lesson.starter ?? '',
+      isCode: true,
+    },
+  ].filter((h) => Boolean(h.text));
 
   const totalHints = hints.length || 3;
-  const currentHint = revealedTier > 0 ? hints[revealedTier - 1] ?? '' : '';
+  const activeHint = revealedTier > 0 ? hints[revealedTier - 1] ?? null : null;
+  const passedGoals = goals.filter((g) => g.passed).length;
 
   const handleShowHint = () => {
     if (revealedTier < totalHints) {
@@ -175,159 +191,254 @@ export function ProblemPane({
   return (
     <div className="problem-pane">
       <div className="problem-header">
-        <div className="problem-title-row">
-          <h1 className="problem-title" data-testid="problem-title">{lesson.title}</h1>
-          {isSolved ? (
-            <span className="problem-solved-badge" data-testid="solved-badge">
-              <Icon name="check" size={13} />
-              Solved
-            </span>
-          ) : null}
+        <div className="problem-realm-eyebrow">
+          <span>
+            {lesson.id === 'sandbox'
+              ? 'Sandbox · Free Play'
+              : `Realm ${lesson.realmId} · ${realmName}`}
+          </span>
+          {lesson.xp > 0 ? <span className="problem-xp-tag">+{lesson.xp} XP</span> : null}
+        </div>
+
+        <div className="problem-identity">
+          <div className="problem-medallion" aria-hidden="true">
+            <Icon name={(lesson.icon as IconName) || 'code'} size={20} />
+          </div>
+          <div className="problem-title-stack">
+            <div className="problem-title-row">
+              <h1 className="problem-title" data-testid="problem-title">{lesson.title}</h1>
+              {isSolved ? (
+                <span className="problem-solved-badge" data-testid="solved-badge">
+                  <Icon name="check" size={12} />
+                  Solved
+                </span>
+              ) : null}
+            </div>
+          </div>
         </div>
 
         <div className="problem-meta-pills">
-          <span className="pill">{lesson.chip || 'Python'}</span>
+          <span className="pill" translate="no">{lesson.chip || 'Python'}</span>
           <span className="pill">{difficultyLabel}</span>
-          <span className="pill">{lesson.minutes || 5} min</span>
-          {scratchMode ? (
-            <span className="pill" style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
-              Scratch
-            </span>
-          ) : null}
+          {lesson.minutes > 0 ? <span className="pill">{lesson.minutes}&nbsp;min</span> : null}
+          {scratchMode ? <span className="pill pill-accent">From scratch</span> : null}
         </div>
       </div>
 
-      {/* Predict Step (Skippable) */}
+      {/* Concept card: the teaching text, shown before the test */}
+      {lesson.id !== 'sandbox' && lesson.toybox.length > 0 ? (
+        <section className="concept-card" aria-labelledby="concept-heading">
+          <div className="concept-head">
+            <span className="concept-eyebrow" id="concept-heading">Concept</span>
+            {lesson.underHood.length > 0 ? (
+              <button
+                type="button"
+                className="concept-toggle"
+                aria-expanded={hoodOpen}
+                aria-controls="concept-detail"
+                onClick={() => setHoodOpen((open) => !open)}
+              >
+                <span>{hoodOpen ? 'Hide detail' : 'Under the hood'}</span>
+                <Icon name={hoodOpen ? 'chevron-down' : 'chevron-right'} size={12} />
+              </button>
+            ) : null}
+          </div>
+
+          <ul className="concept-points">
+            {lesson.toybox.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+
+          {hoodOpen ? (
+            <div className="concept-detail" id="concept-detail">
+              {lesson.underHood.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          ) : null}
+
+          {phase === 'study' && onPhaseChange ? (
+            <button
+              type="button"
+              className="btn btn-primary concept-start"
+              onClick={() => onPhaseChange('build')}
+            >
+              <span>Start building</span>
+              <Icon name="arrow-right" size={13} />
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+
+      {/* Live Checkpoints Card */}
+      {goals.length > 0 ? (
+        <div className="goals-card" aria-label="Mission checkpoints">
+          <div className="goals-header">
+            <span className="goals-title">
+              <Icon name="target" size={13} />
+              <span>Mission checkpoints</span>
+            </span>
+            <span className={`goals-count ${passedGoals === goals.length ? 'all-done' : ''}`}>
+              {passedGoals}/{goals.length} matched
+            </span>
+          </div>
+          <div className="goals-list">
+            {goals.map((goal) => (
+              <div key={goal.id} className={`goal-item ${goal.passed ? 'passed' : ''}`}>
+                <span className="goal-check" aria-hidden="true">
+                  <Icon name="check" size={11} />
+                </span>
+                <span>{goal.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Interactive Predict Step */}
       {pq && !showPredict && (
-        <div style={{ marginBottom: '16px' }}>
+        <div className="predict-section">
           <button
             type="button"
-            className="btn btn-outlined"
+            className="predict-trigger"
             onClick={() => setShowPredict(true)}
-            style={{ fontSize: '13px', padding: '6px 12px' }}
           >
-            <span>Predict output check (optional)</span>
+            <span className="predict-trigger-left">
+              <Icon name="eye" size={14} />
+              <span>Predict output check (optional)</span>
+            </span>
+            <span className="predict-trigger-tag">Warm-up</span>
           </button>
         </div>
       )}
 
       {pq && showPredict && (
-        <div
-          style={{
-            background: 'var(--surface-high)',
-            border: '1px solid var(--line)',
-            borderRadius: '8px',
-            padding: '14px 16px',
-            marginBottom: '20px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              Predict the output
+        <div className="predict-card">
+          <div className="predict-header">
+            <span className="predict-label">
+              <Icon name="eye" size={13} />
+              Predict output
             </span>
             <button
               type="button"
-              className="btn btn-quiet"
+              className="btn btn-quiet predict-skip-btn"
               onClick={() => setShowPredict(false)}
-              style={{ fontSize: '12px' }}
             >
-              Skip
+              Hide
             </button>
           </div>
 
-          <pre
-            style={{
-              background: 'var(--bg)',
-              border: '1px solid var(--line)',
-              borderRadius: '6px',
-              padding: '10px 12px',
-              fontSize: '13px',
-              margin: '0 0 10px 0',
-            }}
-          >
+          <pre className="predict-snippet" translate="no">
             <code>{pq.codeSnippet}</code>
           </pre>
 
-          <p style={{ fontSize: '13px', marginBottom: '8px' }}>{pq.question}</p>
+          <p className="predict-question">{pq.question}</p>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <input
-              type="text"
-              value={predictAnswer}
-              onChange={(e) => setPredictAnswer(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleCheckPredict()}
-              placeholder="Expected terminal output..."
-              style={{
-                flex: 1,
-                padding: '6px 10px',
-                background: 'var(--bg)',
-                border: '1px solid var(--line)',
-                borderRadius: 'var(--radius-btn)',
-                color: 'var(--text)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '13px',
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-outlined"
-              onClick={() => handleCheckPredict()}
-            >
-              Check
-            </button>
-          </div>
+          {pq.options && pq.options.length > 0 ? (
+            <div className="predict-options" data-testid="predict-options">
+              {pq.options.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  className={`btn predict-option-btn ${predictAnswer === opt ? 'btn-solid' : 'btn-outlined'}`}
+                  onClick={() => {
+                    setPredictAnswer(opt);
+                    handleCheckPredict(opt);
+                  }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="predict-input-row">
+              <input
+                type="text"
+                className="predict-input"
+                value={predictAnswer}
+                onChange={(e) => setPredictAnswer(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleCheckPredict()}
+                placeholder="Expected terminal output…"
+                aria-label="Predicted output"
+                spellCheck={false}
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                className="btn btn-outlined"
+                onClick={() => handleCheckPredict()}
+              >
+                Check
+              </button>
+            </div>
+          )}
 
           {predictFeedback === 'right' ? (
-            <p style={{ marginTop: '8px', color: 'var(--pass)', fontSize: '13px' }}>
+            <p className="predict-feedback right" role="status">
+              <Icon name="check" size={14} />
               Correct prediction.
             </p>
           ) : predictFeedback === 'wrong' ? (
-            <p style={{ marginTop: '8px', color: 'var(--fail)', fontSize: '13px' }}>
-              Output does not match. Try tracing again.
+            <p className="predict-feedback wrong" role="status">
+              Output does not match. Trace each line and try again.
             </p>
+          ) : null}
+
+          {predictFeedback !== 'idle' && pq.explanation ? (
+            <p className="predict-explanation">{pq.explanation}</p>
           ) : null}
         </div>
       )}
 
-      {/* 1. Short statement sentence */}
       <p className="problem-statement">{statement}</p>
 
-      {/* 2. Example Box (call and result only) */}
       {example ? (
         <div className="example-box">
-          <div className="example-box-header">Example</div>
-          <code>{example.call}</code>
-          <div className="example-expected">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="example-arrow-svg"
-            >
-              <path d="M3 4v6a2 2 0 0 0 2 2h7M9 9l3 3-3 3" />
-            </svg>
-            <span className="example-result">{example.result}</span>
+          <div className="example-box-header">
+            <span>Example I/O</span>
+            <span>Python 3.12</span>
+          </div>
+          <div className="example-io-grid">
+            <code translate="no">{example.call}</code>
+            <div className="example-expected">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="example-arrow-svg"
+              >
+                <path d="M3 4v6a2 2 0 0 0 2 2h7M9 9l3 3-3 3" />
+              </svg>
+              <span className="example-result" translate="no">{example.result}</span>
+            </div>
           </div>
         </div>
       ) : null}
 
-      {/* 3. One task line */}
       {task ? <p className="problem-task">{task}</p> : null}
 
-      {/* Bottom Hint Footer */}
+      {/* Hint Ladder Footer */}
       <div className="hint-footer">
         <div className="hint-footer-bar">
-          <span className="hint-status-text">
-            {revealedTier === 0
-              ? `Hint 1 of ${totalHints} available`
-              : `Hint ${revealedTier} of ${totalHints}`}
-          </span>
+          <div className="hint-status-group">
+            <div className="hint-pips" aria-hidden="true">
+              {Array.from({ length: totalHints }).map((_, idx) => (
+                <span key={idx} className={`hint-pip ${idx < revealedTier ? 'filled' : ''}`} />
+              ))}
+            </div>
+            <span className="hint-status-text">
+              {revealedTier === 0
+                ? `Hint 1 of ${totalHints} available`
+                : `Hint ${revealedTier} of ${totalHints}`}
+            </span>
+          </div>
           <button
             type="button"
             className="btn btn-quiet"
@@ -337,12 +448,25 @@ export function ProblemPane({
             {revealedTier === 0
               ? 'Show hint'
               : revealedTier >= totalHints
-              ? 'All hints shown'
-              : 'Show next hint'}
+                ? 'All hints shown'
+                : 'Show next hint'}
           </button>
         </div>
 
-        {currentHint ? <div className="hint-box">{currentHint}</div> : null}
+        {activeHint ? (
+          <div className="hint-box" role="region" aria-label={`Hint ${revealedTier}: ${activeHint.label}`}>
+            <span className="hint-tier-label">
+              Hint {revealedTier} · {activeHint.label}
+            </span>
+            {activeHint.isCode || activeHint.text.includes('\n') ? (
+              <pre className="hint-code-block" translate="no">
+                <code>{activeHint.text}</code>
+              </pre>
+            ) : (
+              <span>{activeHint.text}</span>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -46,7 +46,10 @@ export type IconName =
   | 'cpu'
   | 'zap'
   | 'orbit'
-  | 'refresh';
+  | 'refresh'
+  | 'sun'
+  | 'moon'
+  | 'odyssey';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;
@@ -372,6 +375,26 @@ export function Icon({ name, size = 20, filled = false, ...props }: IconProps) {
         <svg {...common}>
           <path d="M20 7v5h-5M4 17v-5h5" />
           <path d="M18.5 9A8 8 0 0 0 5 6.5L4 8M5.5 15A8 8 0 0 0 19 17.5l1-1.5" />
+        </svg>
+      );
+    case 'sun':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      );
+    case 'moon':
+      return (
+        <svg {...common}>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+        </svg>
+      );
+    case 'odyssey':
+      return (
+        <svg {...common}>
+          <path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9L12 2.5Z" />
+          <path d="M12 2.5v9l8.5 5M12 11.5l-8.5 5" />
         </svg>
       );
     default:

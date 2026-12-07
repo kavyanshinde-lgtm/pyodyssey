@@ -13,7 +13,7 @@ export const SANDBOX_EXAMPLES: SandboxExample[] = [
     id: 'dragon',
     title: 'The Pet Dragon',
     subtitle: 'classes · self · __str__',
-    icon: '🐲',
+    icon: 'sparkles',
     color: '#00F5D4',
     code: `class Dragon:
     def __init__(self, name, power):
@@ -32,7 +32,7 @@ print("ready to burn")
     id: 'train',
     title: 'Cargo Train',
     subtitle: 'lists · append · pop',
-    icon: '🚂',
+    icon: 'code',
     color: '#FF9F1C',
     code: `loot = ["core", "gear"]
 loot.append("crown")
@@ -48,7 +48,7 @@ print(loot)
     id: 'loops',
     title: 'Loop Factory',
     subtitle: 'for · range · f-strings',
-    icon: '🏭',
+    icon: 'layers',
     color: '#5EFF8F',
     code: `for n in range(1, 6):
     print(f"cycle {n}: machine online")
@@ -58,7 +58,7 @@ print(loot)
     id: 'vault',
     title: 'Vending Vault',
     subtitle: 'dicts · keys · loops',
-    icon: '🥤',
+    icon: 'box',
     color: '#FEE440',
     code: `hero = {"name": "Nova", "level": 7, "power": 99}
 
@@ -70,7 +70,7 @@ for key in ["name", "level", "power"]:
     id: 'recursion',
     title: 'Recursion Spiral',
     subtitle: 'recursion · call stack',
-    icon: '🗼',
+    icon: 'cpu',
     color: '#9D4EDD',
     code: `def countdown(n):
     if n <= 0:
@@ -85,7 +85,7 @@ print(countdown(4))
     id: 'generator',
     title: 'Generator Fountain',
     subtitle: 'yield · lazy pipelines',
-    icon: '⛲',
+    icon: 'zap',
     color: '#4CC9F0',
     code: `def fountain():
     for n in range(1, 6):
@@ -98,7 +98,7 @@ print(list(fountain()))
     id: 'nebula',
     title: 'Comprehension Nebula',
     subtitle: 'comprehensions · join',
-    icon: '🔮',
+    icon: 'wand',
     color: '#FF2A85',
     code: `stars = [f"star-{i}" for i in range(1, 7)]
 print(",".join(stars))
@@ -108,7 +108,7 @@ print(",".join(stars))
     id: 'net',
     title: 'Safety Net',
     subtitle: 'try · except · finally',
-    icon: '🕸️',
+    icon: 'orbit',
     color: '#FEE440',
     code: `try:
     print(1 / 0)
@@ -122,7 +122,7 @@ finally:
     id: 'hello',
     title: 'The Listening Tube',
     subtitle: 'input · f-strings',
-    icon: '👂',
+    icon: 'terminal',
     color: '#00F5D4',
     code: `name = input("Name: ")
 print(f"Hello, {name}! Welcome to the sandbox.")
