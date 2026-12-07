@@ -61,8 +61,13 @@ export function EditorPane({
   }, [mode]);
 
   const testResults = report?.testResults ?? [];
-  const passingCount = testResults.filter((t) => t.passed).length;
-  const totalCount = testResults.length;
+  // Pattern and output lessons are graded with requirement checks instead of
+  // function tests, so fall back to those rows rather than showing an empty deck.
+  const requirementRows = testResults.length === 0 ? report?.requirements ?? [] : [];
+  const passingCount = testResults.length
+    ? testResults.filter((t) => t.passed).length
+    : requirementRows.filter((r) => r.passed).length;
+  const totalCount = testResults.length + requirementRows.length;
   const allPassed = report?.passed && totalCount > 0;
 
   useEffect(() => {
@@ -267,9 +272,33 @@ export function EditorPane({
                     </div>
                   );
                 })
+              ) : requirementRows.length > 0 ? (
+                requirementRows.map((requirement, idx) => (
+                  <div
+                    key={`${requirement.label}-${idx}`}
+                    className={`test-row ${requirement.passed ? 'test-row-pass' : 'test-row-fail'}`}
+                    data-testid="test-result-row"
+                    data-status={requirement.passed ? 'passed' : 'failed'}
+                  >
+                    <div className="test-row-label">
+                      <span
+                        className={`test-badge-pill ${requirement.passed ? 'pass' : 'fail'}`}
+                        aria-hidden="true"
+                      >
+                        {requirement.passed ? 'PASS' : 'FAIL'}
+                      </span>
+                      <span>{requirement.label}</span>
+                    </div>
+                    {!requirement.passed && requirement.hint ? (
+                      <div className="test-row-fail-hint">{requirement.hint}</div>
+                    ) : null}
+                  </div>
+                ))
               ) : (
                 <div className="test-empty-state">
-                  Press Run tests (Ctrl+Enter) to verify your solution.
+                  {report
+                    ? 'This lesson has no automated checks.'
+                    : 'Press Run tests (Ctrl+Enter) to verify your solution.'}
                 </div>
               )}
             </>
